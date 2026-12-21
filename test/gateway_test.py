@@ -5,7 +5,7 @@
 import asyncio, os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "infra"))
-os.environ["FREEFIELD_TOKEN"] = "t0k"
+os.environ["TOKENXYZ_CREATOR_TOKEN"] = "t0k"
 os.environ["PROXY_URL"] = "http://127.0.0.1:18189"
 from aiohttp import web, ClientSession
 import gateway  # infra/gateway.py
@@ -43,7 +43,7 @@ async def main():
         async with s.get("http://127.0.0.1:18000/api/v2/jobs/j1", headers={**h, "Host": "192.168.1.20:8000"}) as r:
             body = await r.json()
         assert body["urls"]["self"] == "http://192.168.1.20:8000/api/v2/jobs/j1", body["urls"]
-        # behind RunPod's proxy the Host is the machine's own address: FREEFIELD_PUBLIC_URL wins, a local client keeps its own
+        # behind RunPod's proxy the Host is the machine's own address: TOKENXYZ_CREATOR_PUBLIC_URL wins, a local client keeps its own
         gateway.PUBLIC_URL = "https://pod1-8000.proxy.runpod.net"
         async with s.get("http://127.0.0.1:18000/api/v2/jobs/j1", headers={**h, "Host": "100.65.35.32:60021"}) as r:
             body = await r.json()

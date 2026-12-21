@@ -1,7 +1,7 @@
 """Hugging Face access, shared by the downloader (tools/local_backend.py), the pod (infra/pod.py) and the gateway.
 
 Which token, in this order:
-  1. one pasted in the studio's Models panel, kept in FREEFIELD_HF_TOKEN_FILE (mode 600; the pod keeps it in its volume)
+  1. one pasted in the studio's Models panel, kept in TOKENXYZ_CREATOR_HF_TOKEN_FILE (mode 600; the pod keeps it in its volume)
   2. HF_TOKEN from the environment (a RunPod secret, Vast's account variables, `docker run -e HF_TOKEN`)
   3. the one `hf auth login` saved on this machine
 Pasting one in the studio is the latest thing the owner did, so it wins; "Forget" in the panel goes back to the others.
@@ -28,7 +28,7 @@ def license_page(repo: str) -> str:
 
 
 def token_file() -> Path | None:
-    p = os.environ.get("FREEFIELD_HF_TOKEN_FILE", "").strip()
+    p = os.environ.get("TOKENXYZ_CREATOR_HF_TOKEN_FILE", "").strip()
     return Path(p) if p else None
 
 
@@ -86,7 +86,7 @@ def env_problem() -> str | None:
 def save(value: str) -> None:
     f = token_file()
     if not f:
-        raise RuntimeError("FREEFIELD_HF_TOKEN_FILE is not set")
+        raise RuntimeError("TOKENXYZ_CREATOR_HF_TOKEN_FILE is not set")
     f.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as out:
@@ -111,7 +111,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def _ask(url: str, tok: str, method: str = "GET", timeout: float = 15) -> tuple[int, bytes]:
-    headers = {"User-Agent": "freefield"}
+    headers = {"User-Agent": "tokenxyz-creator"}
     if tok:
         headers["Authorization"] = f"Bearer {tok}"
     req = urllib.request.Request(url, method=method, headers=headers)

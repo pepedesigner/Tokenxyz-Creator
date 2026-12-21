@@ -1,11 +1,11 @@
-# Freefield on a rented GPU: RunPod, Vast.ai, or any Docker host
+# Tokenxyz Creator on a rented GPU: RunPod, Vast.ai, or any Docker host
 
 One Docker image runs everything: ComfyUI at the pinned commit with the pinned custom nodes, `comfy-api-proxy`, the
 token gateway and the web studio. You rent a GPU by the hour, start the image, and open a link. Nothing to install on
 your computer, and no Modal account.
 
 ```
-ghcr.io/neuregex/freefield:latest
+ghcr.io/pepedesigner/tokenxyz-creator:latest
 ```
 
 When the container starts it begins downloading the model files of the packs you ask for into its volume (a restart
@@ -14,9 +14,9 @@ passcode in it. The studio shows how the download goes, and each app works as so
 
 ```
 ========================================================================
-Freefield is ready on RunPod.
+Tokenxyz Creator is ready on RunPod.
   Open:      https://abc123xyz-3000.proxy.runpod.net/?key=Zq0v…
-  Passcode:  Zq0v…   (kept in /workspace/freefield/passcode; FREEFIELD_PASSCODE sets your own)
+  Passcode:  Zq0v…   (kept in /workspace/tokenxyz-creator/passcode; TOKENXYZ_CREATOR_PASSCODE sets your own)
   The models are still downloading (22.9 GB): the studio shows how it goes, and each app
   works as soon as its files are in.
   …
@@ -29,7 +29,7 @@ everyone with the passcode sees the same history.
 ## Which GPU, which packs
 
 Apps are grouped in packs by the models they share ([`packs/index.json`](../packs/index.json)). The image downloads
-only the packs in `FREEFIELD_PACKS`. The default is `image-flux3,upscale`: 64 apps for 22.9 GB.
+only the packs in `TOKENXYZ_CREATOR_PACKS`. The default is `image-flux3,upscale`: 64 apps for 22.9 GB.
 
 | Pack | Apps | Download | Gated (needs `HF_TOKEN`) |
 |---|---|---|---|
@@ -46,7 +46,7 @@ only the packs in `FREEFIELD_PACKS`. The default is `image-flux3,upscale`: 64 ap
 | `video-h3` | MiniMax H3: video with audio, extend video, re-shoot | 75.7 GB | — |
 | `audio` | music, sound effects | 29.3 GB | — |
 
-`FREEFIELD_PACKS=all` downloads every pack (about 410 GB); `none` downloads nothing (the two smoke apps still run).
+`TOKENXYZ_CREATOR_PACKS=all` downloads every pack (about 410 GB); `none` downloads nothing (the two smoke apps still run).
 
 - **24 GB** (RTX 3090, 4090, A5000, L4): every app except six that need more memory (`cinema-video`, `h3-video`,
   `h3-photo`, `extend-video`, `dub`, `reshoot`). The *On a 24 GB card* column of [the app table](../README.md#apps)
@@ -63,23 +63,23 @@ Gated models: accept the licenses with your Hugging Face account first, then giv
 `video-wan-effects`, `video-ltx25`) and [LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) with its IC-LoRAs
 (`video-ltx25`). Without a token those files wait, and the rest downloads. The studio's **Models** panel (the notice
 under the top bar, or the GPU button) lists the licenses still to accept, takes a read token and downloads what was
-waiting, with no restart. It keeps the token in the volume (`/workspace/freefield/hf_token`, mode 600) and uses it
+waiting, with no restart. It keeps the token in the volume (`/workspace/tokenxyz-creator/hf_token`, mode 600) and uses it
 instead of `HF_TOKEN` from then on; *Forget* removes it. The same panel downloads the packs you did not ask for at
 the start, when the disk has room. The log lists the license page of each gated file it could not get, too.
 
 ## RunPod
 
-[Sign up](https://runpod.io?ref=4nye3bcy) (a referral link: it costs you nothing and helps Freefield).
+[Sign up](https://runpod.io?ref=4nye3bcy) (a referral link: it costs you nothing and helps Tokenxyz Creator).
 
 1. **Your Hugging Face token as a secret** (once, only for the gated packs): Settings → Secrets → create `hf_token`
    with your read token.
-2. **Template**: the public one is ready, [Freefield on RunPod](https://console.runpod.io/deploy?template=p7g587ry3j&ref=4nye3bcy)
+2. **Template**: the public one is ready, [Tokenxyz Creator on RunPod](https://console.runpod.io/deploy?template=p7g587ry3j&ref=4nye3bcy)
    (it opens the deploy page with it; go to step 3). To make your own instead: Templates → New Template.
-   - Container image: `ghcr.io/neuregex/freefield:latest`
+   - Container image: `ghcr.io/pepedesigner/tokenxyz-creator:latest`
    - Container disk: 30 GB. Volume disk: the packs you want plus 10 GB (60 GB for the default), mounted at
      `/workspace`
    - Expose HTTP ports: `3000,8000`
-   - Environment variables: `HF_TOKEN` = `{{ RUNPOD_SECRET_hf_token }}`, and `FREEFIELD_PACKS` if you want other packs
+   - Environment variables: `HF_TOKEN` = `{{ RUNPOD_SECRET_hf_token }}`, and `TOKENXYZ_CREATOR_PACKS` if you want other packs
    - GPU compatibility: allowed CUDA versions 13.0 and up, minimum 24 GB of VRAM, minimum 32 GB of RAM
 3. **Deploy**: Pods → Deploy, pick the template and a GPU. Under Storage, **Add volume → Volume disk**, 60 GB at
    `/workspace`: the deploy page does not add the template's volume by itself, and without it the models go to the
@@ -102,23 +102,23 @@ in 10 s.
 
 ## Vast.ai
 
-[Sign up](https://cloud.vast.ai/?ref_id=865481) (a referral link: it costs you nothing and helps Freefield).
+[Sign up](https://cloud.vast.ai/?ref_id=865481) (a referral link: it costs you nothing and helps Tokenxyz Creator).
 
 1. **Your Hugging Face token** (once, only for the gated packs): Account → Environment Variables → `HF_TOKEN`. Put it
    there, not in a template: variables in a public template are visible to everyone.
-2. **Template**: the public one is ready, [Freefield on Vast.ai](https://cloud.vast.ai/?ref_id=865481&creator_id=865481&name=Freefield)
+2. **Template**: the public one is ready, [Tokenxyz Creator on Vast.ai](https://cloud.vast.ai/?ref_id=865481&creator_id=865481&name=Tokenxyz%20Creator)
    (it opens Search with it selected and the filters below already set; go to step 3). To make your own instead: Templates → New.
-   - Image Path:Tag: `ghcr.io/neuregex/freefield:latest` (write the tag in the path: the Version Tag list only knows
+   - Image Path:Tag: `ghcr.io/pepedesigner/tokenxyz-creator:latest` (write the tag in the path: the Version Tag list only knows
      Docker Hub images)
-   - Docker Options: `-p 3000:3000 -p 8000:8000 -e OPEN_BUTTON_PORT=3000 -e FREEFIELD_TUNNEL=1`, plus
-     `-e FREEFIELD_PACKS=…` for other packs. Vast copies them into the Ports and Environment Variables lists.
+   - Docker Options: `-p 3000:3000 -p 8000:8000 -e OPEN_BUTTON_PORT=3000 -e TOKENXYZ_CREATOR_TUNNEL=1`, plus
+     `-e TOKENXYZ_CREATOR_PACKS=…` for other packs. Vast copies them into the Ports and Environment Variables lists.
    - Launch Mode: **Docker ENTRYPOINT** (the image starts itself; the Jupyter and SSH modes replace its command), and
      untick "Jupyter direct HTTPS", which is on by default and only matters for Jupyter
    - Disk Space: the packs you want plus 10 GB (60 GB for the default)
 3. **Rent**: select the template, then in Search set **Min Cuda Version 13** and the GPU memory you need (24 or 48
    GB). Each offer shows its Max CUDA, price and internet speed: the speed decides how long the first start takes.
 4. **Open it**: the instance's **View instance logs** (Refresh until it fills) shows the link. With
-   `FREEFIELD_TUNNEL=1` it is an https address on `trycloudflare.com` (a free Cloudflare quick tunnel; it changes on
+   `TOKENXYZ_CREATOR_TUNNEL=1` it is an https address on `trycloudflare.com` (a free Cloudflare quick tunnel; it changes on
    every start). The plain `http://IP:port` address Vast gives for port 3000 (the IP button lists the ports) works
    too, with the same `?key=`.
 5. **Destroy it when you are done**: Stop keeps the disk and bills only the storage, but the GPU may be rented to
@@ -135,30 +135,30 @@ On Windows, [`start.ps1`](../start.ps1) does all of this in one line of PowerShe
 Docker Desktop and opens the studio while the models download; the studio asks for the Hugging Face token when a model
 needs one, as on a rented GPU
 ([README](../README.md#on-your-own-pc-in-one-line)). On Linux, [`start.sh`](../start.sh) does the same:
-`curl -fsSL https://raw.githubusercontent.com/neuregex/freefield/main/start.sh | bash`. By hand, on your own Linux
+`curl -fsSL https://raw.githubusercontent.com/pepedesigner/Tokenxyz-Creator/main/start.sh | bash`. By hand, on your own Linux
 machine or Windows with Docker Desktop (WSL 2), with the NVIDIA Container Toolkit:
 
 ```sh
-docker run --gpus all -p 3000:3000 -v freefield:/workspace \
-  -e HF_TOKEN=hf_... -e FREEFIELD_PACKS=image-flux3,upscale \
-  ghcr.io/neuregex/freefield:latest
+docker run --gpus all -p 3000:3000 -v tokenxyz-creator:/workspace \
+  -e HF_TOKEN=hf_... -e TOKENXYZ_CREATOR_PACKS=image-flux3,upscale \
+  ghcr.io/pepedesigner/tokenxyz-creator:latest
 ```
 
-The volume `freefield` keeps the models and the history between runs. Open the link from the log
+The volume `tokenxyz-creator` keeps the models and the history between runs. Open the link from the log
 (`http://127.0.0.1:3000/?key=…`).
 
 ## Settings
 
 | Variable | Default | |
 |---|---|---|
-| `FREEFIELD_PACKS` | `image-flux3,upscale` | packs to download, comma-separated, or `all` or `none` |
+| `TOKENXYZ_CREATOR_PACKS` | `image-flux3,upscale` | packs to download, comma-separated, or `all` or `none` |
 | `HF_TOKEN` | — | Hugging Face read token, for the gated packs (or paste it in the studio's Models panel) |
-| `FREEFIELD_PASSCODE` | random, kept in the volume | the studio's passcode |
-| `FREEFIELD_TOKEN` | random, kept in the volume | the gateway's token on port 8000 (see below) |
-| `FREEFIELD_COMFY_ARGS` | — | extra ComfyUI flags, e.g. `--lowvram` |
-| `FREEFIELD_TUNNEL` | off | `1`: also open a Cloudflare quick tunnel (https) to the studio |
-| `FREEFIELD_DATA` | `/workspace/freefield` | models, history and the two keys |
-| `FREEFIELD_BACKEND_NAME` | the machine provider | name the studio shows for this backend; it also has to be in your own studio's `.env` (see below) |
+| `TOKENXYZ_CREATOR_PASSCODE` | random, kept in the volume | the studio's passcode |
+| `TOKENXYZ_CREATOR_TOKEN` | random, kept in the volume | the gateway's token on port 8000 (see below) |
+| `TOKENXYZ_CREATOR_COMFY_ARGS` | — | extra ComfyUI flags, e.g. `--lowvram` |
+| `TOKENXYZ_CREATOR_TUNNEL` | off | `1`: also open a Cloudflare quick tunnel (https) to the studio |
+| `TOKENXYZ_CREATOR_DATA` | `/workspace/tokenxyz-creator` | models, history and the two keys |
+| `TOKENXYZ_CREATOR_BACKEND_NAME` | the machine provider | name the studio shows for this backend; it also has to be in your own studio's `.env` (see below) |
 
 ## Your own studio, the pod's GPU
 
@@ -167,11 +167,11 @@ pod's GPU instead. The log prints all three values for your `.env`:
 
 ```
 COMFY_BASE_URL=https://abc123xyz-8000.proxy.runpod.net
-FREEFIELD_TOKEN=…
-FREEFIELD_BACKEND_NAME=…
+TOKENXYZ_CREATOR_TOKEN=…
+TOKENXYZ_CREATOR_BACKEND_NAME=…
 ```
 
-`FREEFIELD_BACKEND_NAME` is the one that is easy to miss: without it the studio treats the backend as one that scales
+`TOKENXYZ_CREATOR_BACKEND_NAME` is the one that is easy to miss: without it the studio treats the backend as one that scales
 to zero, so the GPU pill reads "GPU asleep" while the pod is running, `GET /api/models` answers 404 ("this backend does
 not download its own models"), the Models panel cannot show or download packs, and the lite versions stay off. Any name
 works: it only tells the studio that this backend is always on.
@@ -186,11 +186,11 @@ fail there. The studio inside the pod does not have that problem: its uploads go
   pick another machine (on RunPod, filter by CUDA 13.0 or higher).
 - **An app says "Needs a license"**: one of its models asks you to accept its license on Hugging Face. Open the
   Models panel: it links each license, takes the token and downloads the rest.
-- **An app says "Not on this GPU"**: its pack is not in `FREEFIELD_PACKS`. Download it from the Models panel, or add it
-  to `FREEFIELD_PACKS` and restart the pod (it downloads only what is missing).
+- **An app says "Not on this GPU"**: its pack is not in `TOKENXYZ_CREATOR_PACKS`. Download it from the Models panel, or add it
+  to `TOKENXYZ_CREATOR_PACKS` and restart the pod (it downloads only what is missing).
 - **An app says "Download failed"**: the Models panel shows the error and tries again.
 - **"not enough disk"** in the log: make the volume bigger, or ask for fewer packs.
-- **Forgot the passcode**: it is in the log of every start, and in `/workspace/freefield/passcode`.
+- **Forgot the passcode**: it is in the log of every start, and in `/workspace/tokenxyz-creator/passcode`.
 
 ## How it is built and checked
 

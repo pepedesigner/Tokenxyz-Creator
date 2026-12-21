@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from infra.common import MODELS_DIR, build_image, models_volume  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-app = modal.App("freefield-hf-publish")
+app = modal.App("tokenxyz-creator-hf-publish")
 image = build_image().add_local_python_source("infra")
 hf_write = modal.Secret.from_name("huggingface-write")
 
@@ -70,7 +70,7 @@ def upload(repo: str, files: list[dict], card: str, license_text: str, cards_onl
 def owners() -> dict[str, str]:
     """repo → the account lite/variants.json downloads it from (the apps' lite versions look there)."""
     variants = json.loads((ROOT / "lite" / "variants.json").read_text(encoding="utf-8"))["variants"]
-    return {v["repo"].split("/", 1)[1]: v["repo"].split("/", 1)[0] for v in variants.values() if v.get("source") == "freefield"}
+    return {v["repo"].split("/", 1)[1]: v["repo"].split("/", 1)[0] for v in variants.values() if v.get("source") == "tokenxyz-creator"}
 
 
 @app.local_entrypoint()

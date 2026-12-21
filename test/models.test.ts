@@ -62,5 +62,5 @@ test("a download on its way, or queued, says so; an old failure of a file it is 
 
 test("a run that cannot start yet says what to do", () => {
   assert.match(refusal("create-image", { kind: "token", pack: "image-flux3", repos: [FLUX] }), /accept its license.*Models panel/);
-  assert.match(refusal("z-image", { kind: "pack", pack: "image", gb: 12 }), /image pack.*Models panel.*FREEFIELD_PACKS/);
+  assert.match(refusal("z-image", { kind: "pack", pack: "image", gb: 12 }), /image pack.*Models panel.*TOKENXYZ_CREATOR_PACKS/);
 });

@@ -1,4 +1,4 @@
-# Freefield
+# Tokenxyz Creator
 
 Open-source Higgsfield on ComfyUI: every app is one folder, every model is open weights.
 
@@ -23,7 +23,7 @@ run on Modal, on a GPU rented by the hour (RunPod, Vast.ai) or on your own Comfy
 </tr>
 </table>
 
-Freefield rebuilds Higgsfield's creative apps (image, video, VFX, audio) on top of ComfyUI and the Comfy SDK.
+Tokenxyz Creator rebuilds Higgsfield's creative apps (image, video, VFX, audio) on top of ComfyUI and the Comfy SDK.
 There is no per-app code. Each app is a folder in `apps/` with an `app.json` manifest and a ComfyUI workflow in API
 format; the web UI, the runner, the model downloads, the VRAM map and the tests are all derived from those manifests.
 
@@ -38,29 +38,29 @@ browser ──▶ web/ + server/ (Node, Comfy SDK) ──▶ gateway :8000 ─�
 
 ## Sponsors
 
-Freefield runs open-weights models on your own GPU and stays free. Sponsors help keep it going; their text is their own.
+Tokenxyz Creator runs open-weights models on your own GPU and stays free. Sponsors help keep it going; their text is their own.
 
 <table>
 <tr>
 <td><a href="https://www.infistar.cc/register?aff=VG7JCDCN&amp;ref_source=link"><img src="docs/media/sponsors/infistar-strip.png" width="600" alt="Infistar.cc"></a><br>
 <b><a href="https://www.infistar.cc/register?aff=VG7JCDCN&amp;ref_source=link">Infistar.cc</a></b> · <sub>Sponsored</sub><br>
 Stop overpaying for AI: up to 99% off official API prices. 100% genuine models for text, image and video, one API key.
-Freefield users: get CNY 5 free through this link.</td>
+Tokenxyz Creator users: get CNY 5 free through this link.</td>
 </tr>
 </table>
 
 ## One click on RunPod or Vast.ai
 
-No install and no Modal account. Rent a GPU with Freefield's public template: it starts the backend and the studio,
+No install and no Modal account. Rent a GPU with Tokenxyz Creator's public template: it starts the backend and the studio,
 prints a link to open, and downloads the models of the default packs (64 apps, 22.9 GB) while the studio shows how it
 goes.
 
-| | **[Deploy on RunPod](https://console.runpod.io/deploy?template=p7g587ry3j&ref=4nye3bcy)** | **[Rent on Vast.ai](https://cloud.vast.ai/?ref_id=865481&creator_id=865481&name=Freefield)** |
+| | **[Deploy on RunPod](https://console.runpod.io/deploy?template=p7g587ry3j&ref=4nye3bcy)** | **[Rent on Vast.ai](https://cloud.vast.ai/?ref_id=865481&creator_id=865481&name=Tokenxyz%20Creator)** |
 |---|---|---|
 | 1. Hugging Face token (once, optional: accept the [FLUX 3 license](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy) first; without it, the studio asks) | Settings → Secrets → `hf_token`, with your read token | Account → Environment Variables → `HF_TOKEN` |
 | 2. GPU | 24 GB or more, CUDA 13.0 or newer, and not a V100 (CUDA 13 dropped it). An L40S (48 GB) runs every app | 24 GB or more, CUDA 13: the link opens Search with these filters set. Sort by price |
 | 3. Storage | **Add volume → Volume disk**, 60 GB at `/workspace`: the deploy page does not add it by itself | 60 GB, already in the template |
-| 4. Open it | Logs: *Freefield is ready on RunPod*, with the link and its passcode | View instance logs → Refresh: a `trycloudflare.com` link with its passcode |
+| 4. Open it | Logs: *Tokenxyz Creator is ready on RunPod*, with the link and its passcode | View instance logs → Refresh: a `trycloudflare.com` link with its passcode |
 | 5. When you are done | **Terminate** the pod | **Destroy** the instance |
 
 The link comes in a few minutes (the image, then ComfyUI); the models keep downloading inside the studio, and each app
@@ -69,7 +69,7 @@ one and takes your token in its Models panel, with no restart; the same panel do
 link can use your GPU, so share it only with people you trust. Other packs, a volume that outlives the pod, and what to do when something fails are in
 [the guide](docs/cloud-gpus.md).
 
-Both are referral links. They cost you nothing: RunPod and Vast.ai give Freefield a share of the credits, which pays for
+Both are referral links. They cost you nothing: RunPod and Vast.ai give Tokenxyz Creator a share of the credits, which pays for
 the lab's GPU runs.
 
 ## On your own PC in one line
@@ -77,7 +77,7 @@ the lab's GPU runs.
 Windows with an NVIDIA card (24 GB for most apps, RTX 20 series or newer). Open PowerShell and paste:
 
 ```powershell
-irm https://raw.githubusercontent.com/neuregex/freefield/main/start.ps1 | iex
+irm https://raw.githubusercontent.com/pepedesigner/Tokenxyz-Creator/main/start.ps1 | iex
 ```
 
 [`start.ps1`](start.ps1) does the rest, and asks nothing in the console:
@@ -88,9 +88,9 @@ irm https://raw.githubusercontent.com/neuregex/freefield/main/start.ps1 | iex
   it goes.
 - As on RunPod and Vast.ai, the studio asks for your Hugging Face token when a model needs one: its Models panel lists
   the licenses to accept and takes the token. The same panel downloads more packs.
-- The studio offers a desktop icon for next time. Each start picks up a new version of Freefield.
+- The studio offers a desktop icon for next time. Each start picks up a new version of Tokenxyz Creator.
 
-Press Enter in its window to stop Freefield and free the GPU.
+Press Enter in its window to stop Tokenxyz Creator and free the GPU.
 
 Keep Docker Desktop's disk on an SSD: it holds the models, and they load from it. On a 3090 Ti the first Create Image
 (with *Expand my prompt*) took 32 s with the disk on an NVMe SSD and 9 min 25 s on a hard disk, almost all of it loading
@@ -98,9 +98,9 @@ models; the sampling itself was 5 s. The launcher warns when the disk is on a ha
 Settings → Resources → Advanced → Disk image location.
 
 Under the hood it is the same `docker run` as on a rented GPU ([guide](docs/cloud-gpus.md#any-docker-host-with-an-nvidia-gpu)),
-with the studio on `127.0.0.1` only and the models in the `freefield` volume. `$env:FREEFIELD_PACKS` picks other packs
-before you run it. `powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Freefield\start.ps1" uninstall` removes it
-all; `stop` and `logs` work the same way. If Freefield closes while it loads a model, Docker ran out of RAM (by default
+with the studio on `127.0.0.1` only and the models in the `tokenxyz-creator` volume. `$env:TOKENXYZ_CREATOR_PACKS` picks other packs
+before you run it. `powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Tokenxyz Creator\start.ps1" uninstall` removes it
+all; `stop` and `logs` work the same way. If Tokenxyz Creator closes while it loads a model, Docker ran out of RAM (by default
 it gets half of yours): put `[wsl2]` and `memory=40GB` on two lines in `%UserProfile%\.wslconfig`, run `wsl --shutdown`
 and start it again.
 
@@ -109,13 +109,13 @@ On Linux with an NVIDIA card, [Docker Engine](https://docs.docker.com/engine/ins
 in a terminal:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/neuregex/freefield/main/start.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pepedesigner/Tokenxyz-Creator/main/start.sh | bash
 ```
 
 [`start.sh`](start.sh) does the same as `start.ps1`: it checks the GPU, its driver, Docker and the toolkit, warns when
 Docker keeps its data on a hard disk, and opens the studio while the models download; Enter in the terminal stops
-Freefield. It never runs sudo: when something is missing, it says what and where to get it. Later,
-`bash ~/.local/share/freefield/start.sh stop` (or `logs`, `uninstall`). There is no desktop icon on Linux yet: run the
+Tokenxyz Creator. It never runs sudo: when something is missing, it says what and where to get it. Later,
+`bash ~/.local/share/tokenxyz-creator/start.sh stop` (or `logs`, `uninstall`). There is no desktop icon on Linux yet: run the
 same line again.
 
 ## Status
@@ -194,7 +194,7 @@ newer ComfyUI than the one pinned here and its weights are licensed for non-comm
 
 ### Soul ID without training
 
-Higgsfield's Soul ID trains a model of a person from their photos. Freefield does not train: `character` (one photo)
+Higgsfield's Soul ID trains a model of a person from their photos. Tokenxyz Creator does not train: `character` (one photo)
 and `character-3` (three photos) copy the person from the references on every run, 13.0 s of L40S time in the lab
 (about $0.007 at Modal's base price of $1.95 an hour). A character LoRA keeps a GPU busy for tens of minutes instead
 (an estimate, not measured here: 30 minutes of H100 at $3.95 an hour is about $2 per person), the hosted demo would
@@ -202,12 +202,12 @@ bill that to its owner's Modal account, and a LoRA of someone's face has to be s
 which a demo without user accounts cannot do. So training is left for later, and the path uses ComfyUI 0.42's own
 nodes: an app that takes 10 to 20 photos of one person → `VAEEncode` → `TrainLoraNode` on FLUX 3 Image Klein →
 `SaveLoRA` to the Modal volume, then `character` loads it with `LoraModelLoader`. Still to check: whether
-`TrainLoraNode` trains on the int8 Klein file Freefield downloads (5.83 GB) or needs the full weights.
+`TrainLoraNode` trains on the int8 Klein file Tokenxyz Creator downloads (5.83 GB) or needs the full weights.
 
 ### Template apps
 
 Higgsfield's catalog is mostly fixed prompts over a few pipelines, and so is this: each of these apps is one of
-Freefield's pipelines with its prompt baked in, selects that fill parts of it, and an "Extra direction" box appended
+Tokenxyz Creator's pipelines with its prompt baked in, selects that fill parts of it, and an "Extra direction" box appended
 to it. The bases: `edit` (FLUX 3 Image Klein, one reference image), `edit` with a second reference (a garment, another
 person; for `face-swap`, MediaPipe's face oval from core ComfyUI nodes masks the edit and the face photo is Klein's only
 reference; for `expand-image`, the photo gets a border that only Klein draws), `create-image` without its upsampler (Klein text to image), `video`
@@ -326,11 +326,11 @@ Three ways, the same 120 apps:
 
 | Where | You need | Good for |
 |---|---|---|
-| **A rented GPU**: [RunPod](https://runpod.io?ref=4nye3bcy), [Vast.ai](https://cloud.vast.ai/?ref_id=865481) or any Docker host | an account there; nothing to install. A public template [in one click](#one-click-on-runpod-or-vastai), or the image `ghcr.io/neuregex/freefield`: [guide](docs/cloud-gpus.md) | trying it, or a 48 GB GPU by the hour |
+| **A rented GPU**: [RunPod](https://runpod.io?ref=4nye3bcy), [Vast.ai](https://cloud.vast.ai/?ref_id=865481) or any Docker host | an account there; nothing to install. A public template [in one click](#one-click-on-runpod-or-vastai), or the image `ghcr.io/pepedesigner/tokenxyz-creator`: [guide](docs/cloud-gpus.md) | trying it, or a 48 GB GPU by the hour |
 | **[Modal](https://modal.com)** | Node, Python and a Modal account ([below](#on-modal)) | a GPU that scales to zero between runs, so you pay per second of work |
 | **Your own GPU** | an NVIDIA card with 24 GB for most apps: on Windows or Linux, [one line](#on-your-own-pc-in-one-line); Docker anywhere ([guide](docs/cloud-gpus.md#any-docker-host-with-an-nvidia-gpu)); or Python ([below](#on-your-own-gpu-without-modal)) | no hourly bill |
 
-The RunPod and Vast.ai links are referral links: signing up through them costs you nothing and gives Freefield a small
+The RunPod and Vast.ai links are referral links: signing up through them costs you nothing and gives Tokenxyz Creator a small
 share of the credits, which pays for the lab's GPU runs.
 
 ### On Modal
@@ -341,16 +341,16 @@ You need Node 22.6+, Python 3.10+ and a [Modal](https://modal.com) account.
 # 0. what is missing: Node, Modal login and secrets, Hugging Face license access per model, .env
 python tools/doctor.py
 
-# 1. secrets (once). Pick the Modal workspace first: in .env, FREEFIELD_MODAL_PROFILE=<profile from `modal profile list`>
-python tools/setup_token.py                       # gateway token: Modal secret "freefield" and .env get the same value
+# 1. secrets (once). Pick the Modal workspace first: in .env, TOKENXYZ_CREATOR_MODAL_PROFILE=<profile from `modal profile list`>
+python tools/setup_token.py                       # gateway token: Modal secret "tokenxyz-creator" and .env get the same value
 modal secret create huggingface HF_TOKEN=hf_...   # accept the gated licenses on the Hub first (doctor.py checks them)
 
-# 2. models into the "freefield-models" volume, per pack (see packs/index.json)
+# 2. models into the "tokenxyz-creator-models" volume, per pack (see packs/index.json)
 python tools/catalog.py packs
 modal run infra/modal_app.py::download --pack image
 
 # 3. backend (private: it needs the token)
-modal deploy infra/modal_app.py                   # FREEFIELD_GPU=A10G to try the 24 GB plan
+modal deploy infra/modal_app.py                   # TOKENXYZ_CREATOR_GPU=A10G to try the 24 GB plan
 
 # 4. web app
 npm install
@@ -359,7 +359,7 @@ npm run serve                                     # http://127.0.0.1:3000
 npm run app -- create-image --set prompt="a red bicycle against a white wall"   # or from the terminal
 ```
 
-On Windows PowerShell, environment variables go before the command as `$env:FREEFIELD_GPU = "A10G"; modal deploy ...`.
+On Windows PowerShell, environment variables go before the command as `$env:TOKENXYZ_CREATOR_GPU = "A10G"; modal deploy ...`.
 
 ### On your own GPU, without Modal
 
@@ -369,17 +369,17 @@ virtualenv that already has the PyTorch build for your GPU ([pytorch.org](https:
 
 ```sh
 # 1. ComfyUI, the custom nodes and comfy-api-proxy (once)
-python tools/local_backend.py setup ~/freefield-comfy
+python tools/local_backend.py setup ~/tokenxyz-creator-comfy
 
 # 2. the models of the apps you want, by pack (packs/index.json says which apps each pack serves)
-python tools/local_backend.py download ~/freefield-comfy image-flux3 --dry-run   # what is missing, and how big
-python tools/local_backend.py download ~/freefield-comfy image-flux3             # gated repos: HF_TOKEN or `hf auth login`
+python tools/local_backend.py download ~/tokenxyz-creator-comfy image-flux3 --dry-run   # what is missing, and how big
+python tools/local_backend.py download ~/tokenxyz-creator-comfy image-flux3             # gated repos: HF_TOKEN or `hf auth login`
 
 # 3. a gateway token in .env, the studio's packages, then everything: ComfyUI :8188, comfy-api-proxy :8189,
 #    gateway :8000 and the studio on http://127.0.0.1:3000
 python tools/setup_token.py --env-only
 npm install
-python tools/local_backend.py serve ~/freefield-comfy --studio   # ComfyUI flags after --, e.g. -- --lowvram
+python tools/local_backend.py serve ~/tokenxyz-creator-comfy --studio   # ComfyUI flags after --, e.g. -- --lowvram
 ```
 
 Without `--studio`, `serve` runs only the backend: then `COMFY_BASE_URL=http://127.0.0.1:8000` in `.env` and
@@ -387,7 +387,7 @@ Without `--studio`, `serve` runs only the backend: then `COMFY_BASE_URL=http://1
 
 Models go to `<dir>/models`; `--models` points at a model folder you already have instead. Which apps fit your card:
 [the GPU table](#which-apps-run-on-your-gpu), the studio's **My GPU** picker and the [VRAM map](docs/vram-map.md); on a
-card under 24 GB, download the `-lite` packs (`python tools/local_backend.py download ~/freefield-comfy image-flux3-lite`). Checked on 27 Oct on a
+card under 24 GB, download the `-lite` packs (`python tools/local_backend.py download ~/tokenxyz-creator-comfy image-flux3-lite`). Checked on 27 Oct on a
 CPU-only machine, setup to a finished run of the model-free `smoke` app through the gateway; the GPU apps send the
 same workflows as on Modal.
 
@@ -437,25 +437,25 @@ back in the form.
 
 ### A private link to the studio
 
-To let someone else use your Freefield (a reviewer, a friend) without installing anything, the same web app runs on
+To let someone else use your Tokenxyz Creator (a reviewer, a friend) without installing anything, the same web app runs on
 Modal next to the backend, behind a passcode:
 
 ```sh
-python tools/setup_demo.py            # once: a passcode → Modal secret "freefield-demo" and .env
+python tools/setup_demo.py            # once: a passcode → Modal secret "tokenxyz-creator-demo" and .env
 modal deploy infra/web_app.py         # the web UI on a small CPU container that scales to zero
-python tools/setup_demo.py --link     # the link to share: https://<workspace>--freefield-demo.modal.run/?key=…
+python tools/setup_demo.py --link     # the link to share: https://<workspace>--tokenxyz-creator-demo.modal.run/?key=…
 ```
 
 The link sets the passcode as a cookie; without it every page and API call gets a passcode page. Runs are capped at
-30 a day (UTC) and 2 at a time, so a shared link cannot run up the GPU bill (`FREEFIELD_MAX_RUNS_PER_DAY` and
-`FREEFIELD_MAX_ACTIVE` at deploy time change that); the GPU pill shows how many are left. Lab marks are read-only
-there, uploads stop at 100 MB, and the history lives in the `freefield-web` volume. Running `setup_demo.py` again
+30 a day (UTC) and 2 at a time, so a shared link cannot run up the GPU bill (`TOKENXYZ_CREATOR_MAX_RUNS_PER_DAY` and
+`TOKENXYZ_CREATOR_MAX_ACTIVE` at deploy time change that); the GPU pill shows how many are left. Lab marks are read-only
+there, uploads stop at 100 MB, and the history lives in the `tokenxyz-creator-web` volume. Running `setup_demo.py` again
 changes the passcode and locks out the old link once you redeploy.
 
 Any ComfyUI works as the backend: run `comfy-api-proxy` next to it and `python infra/gateway.py` in front, and point
 `COMFY_BASE_URL` at the gateway. Pointing it straight at a `comfy-api-proxy` (or another Comfy API v2 endpoint) works
 too; only the unload-between-apps step is skipped. An app marked `draft` (none is, today) stays locked in the UI and
-the CLI until you set `FREEFIELD_DRAFTS=1` (or pass `--draft` to `npm run app`).
+the CLI until you set `TOKENXYZ_CREATOR_DRAFTS=1` (or pass `--draft` to `npm run app`).
 
 ## The LoRA lab and the gallery
 
@@ -511,7 +511,7 @@ the form so you can run it again and compare.
 ```sh
 modal run lab/lab_modal.py                        # every case (LoRA comparisons included) on an L40S
 modal run lab/lab_modal.py --apps camera-moves,relight   # only these apps (their reference cases come along)
-FREEFIELD_GPU=A10G modal run lab/lab_modal.py --only ic-clean-plate    # 24 GB parity check
+TOKENXYZ_CREATOR_GPU=A10G modal run lab/lab_modal.py --only ic-clean-plate    # 24 GB parity check
 python lab/publish.py lab/results/<run_id>        # republish examples from a run you already have
 python lab/review.py lab/results/<run_id> --apply-peaks   # measured VRAM into each app.json
 python tools/comfy_validate.py --comfy-dir /path/to/ComfyUI --placeholders --lab lab/cases.json   # free, CPU: every case's prompt is valid
@@ -556,7 +556,7 @@ using the node definitions in `tools/object_info.json`.
 
 ## Community
 
-Questions, errors and what you made with Freefield: the [Discord](https://discord.gg/HxfP9TnctJ). In #help, say your
+Questions, errors and what you made with Tokenxyz Creator: the [Discord](https://discord.gg/HxfP9TnctJ). In #help, say your
 GPU, its VRAM and where you run it (your PC, RunPod, Vast.ai or Modal); #showcase is for results. Bugs and pull
 requests are welcome here on GitHub too.
 

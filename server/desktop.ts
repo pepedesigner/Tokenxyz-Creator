@@ -1,7 +1,7 @@
-// The desktop icon on your own Windows PC. The launcher (start.ps1) starts Freefield with FREEFIELD_DESKTOP_ICON=1;
+// The desktop icon on your own Windows PC. The launcher (start.ps1) starts Tokenxyz Creator with TOKENXYZ_CREATOR_DESKTOP_ICON=1;
 // the studio then asks once whether to put an icon on the desktop. It cannot make one itself (it runs in Linux, in the
 // container), so it keeps the answer in the volume and the launcher's window, still open on Windows, makes the icon
-// and writes back "created". Never on RunPod, Vast.ai or the hosted demo: nothing sets FREEFIELD_DESKTOP_ICON there.
+// and writes back "created". Never on RunPod, Vast.ai or the hosted demo: nothing sets TOKENXYZ_CREATOR_DESKTOP_ICON there.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -15,7 +15,7 @@ export class DesktopIcon {
   }
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): DesktopIcon {
-    return new DesktopIcon(env.FREEFIELD_DESKTOP_ICON === "1" ? join(env.FREEFIELD_DATA || "/workspace/freefield", "desktop-icon") : null);
+    return new DesktopIcon(env.TOKENXYZ_CREATOR_DESKTOP_ICON === "1" ? join(env.TOKENXYZ_CREATOR_DATA || "/workspace/tokenxyz-creator", "desktop-icon") : null);
   }
 
   /** null where there is no launcher to make the icon */

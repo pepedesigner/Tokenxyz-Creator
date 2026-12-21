@@ -21,13 +21,13 @@
 //   PUT    /api/models/token                 JSON { token }: keep a Hugging Face token on the backend (https only)
 //   DELETE /api/models/token                 forget it
 //   GET    /api/models/licenses[?repos=a,b]  which licenses that token can already read
-// On your own Windows PC (start.ps1 sets FREEFIELD_DESKTOP_ICON=1), the desktop icon (server/desktop.ts):
+// On your own Windows PC (start.ps1 sets TOKENXYZ_CREATOR_DESKTOP_ICON=1), the desktop icon (server/desktop.ts):
 //   POST   /api/desktop-icon                 JSON { want }: put an icon on the desktop or not (/api/gpu has the state)
 // Everything else is served from web/ when it exists (with byte ranges, so videos seek everywhere).
-// Hosted (server/guard.ts): FREEFIELD_PASSCODE closes every route behind a passcode, FREEFIELD_MAX_RUNS_PER_DAY and
-// FREEFIELD_MAX_ACTIVE cap the runs (429 past them), lab marks become read-only and uploads are capped at
-// FREEFIELD_MAX_UPLOAD_MB, and each visitor sees only their own runs. Hosted or not, requests from other sites are
-// refused (guard.ts foreign()). FREEFIELD_OUT moves out/ (history, the run count), FREEFIELD_HOST the listening address.
+// Hosted (server/guard.ts): TOKENXYZ_CREATOR_PASSCODE closes every route behind a passcode, TOKENXYZ_CREATOR_MAX_RUNS_PER_DAY and
+// TOKENXYZ_CREATOR_MAX_ACTIVE cap the runs (429 past them), lab marks become read-only and uploads are capped at
+// TOKENXYZ_CREATOR_MAX_UPLOAD_MB, and each visitor sees only their own runs. Hosted or not, requests from other sites are
+// refused (guard.ts foreign()). TOKENXYZ_CREATOR_OUT moves out/ (history, the run count), TOKENXYZ_CREATOR_HOST the listening address.
 // web/examples/ holds one example per app, written by lab/publish.py; /api/apps carries it along.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
@@ -64,26 +64,26 @@ const vram = new Map<string, VramRow>(
 );
 let runner: Runner | null = null;
 const getRunner = () => (runner ??= new Runner());
-const draftsAllowed = process.env.FREEFIELD_DRAFTS === "1";
-const outDir = process.env.FREEFIELD_OUT || join(root, "out");
+const draftsAllowed = process.env.TOKENXYZ_CREATOR_DRAFTS === "1";
+const outDir = process.env.TOKENXYZ_CREATOR_OUT || join(root, "out");
 const guard = Guard.fromEnv(join(outDir, "limits.json"));
-const maxUploadMb = Number(process.env.FREEFIELD_MAX_UPLOAD_MB || (guard.hosted ? 100 : 0));
+const maxUploadMb = Number(process.env.TOKENXYZ_CREATOR_MAX_UPLOAD_MB || (guard.hosted ? 100 : 0));
 const port = Number(process.env.PORT ?? 3000);
-const host = process.env.FREEFIELD_HOST || "127.0.0.1";
+const host = process.env.TOKENXYZ_CREATOR_HOST || "127.0.0.1";
 const origins = {
   loopbackOnly: ["127.0.0.1", "localhost", "::1", "[::1]"].includes(host),
-  allowedHosts: (process.env.FREEFIELD_ALLOWED_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
+  allowedHosts: (process.env.TOKENXYZ_CREATOR_ALLOWED_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
 };
 
 // the backend scales to zero 10 minutes after its last request (infra/modal_app.py scaledown_window).
 // lastContact only moves on real work (a run, a wake): status checks must not keep the GPU alive.
 const WARM_MS = 9 * 60 * 1000;
-// FREEFIELD_BACKEND_NAME: a backend that never sleeps (your own GPU, a pod on RunPod or Vast), shown by that name;
+// TOKENXYZ_CREATOR_BACKEND_NAME: a backend that never sleeps (your own GPU, a pod on RunPod or Vast), shown by that name;
 // the GPU pill is always ready and says the pod costs money while it runs. Unset: Modal's scale-to-zero, as before.
-const alwaysOn = process.env.FREEFIELD_BACKEND_NAME?.trim() || "";
+const alwaysOn = process.env.TOKENXYZ_CREATOR_BACKEND_NAME?.trim() || "";
 // the lite versions run where the backend downloads its own packs (your own GPU, a pod: it knows which files it has);
-// a Modal deploy runs them only once its volume has the -lite packs and FREEFIELD_LITE=1 says so (lite/README.md)
-const liteHere = Boolean(alwaysOn) || process.env.FREEFIELD_LITE === "1";
+// a Modal deploy runs them only once its volume has the -lite packs and TOKENXYZ_CREATOR_LITE=1 says so (lite/README.md)
+const liteHere = Boolean(alwaysOn) || process.env.TOKENXYZ_CREATOR_LITE === "1";
 let lastContact = 0;
 let waking: { since: number; error?: string } | null = null;
 const contact = () => { lastContact = Date.now(); };
@@ -130,20 +130,20 @@ function missingPack(a: App, files: Set<string> | null): string | null {
 
 // infra/pod.py found a GPU this image cannot use: a card too old for CUDA 13, a driver older than it needs
 const gpuProblem = (() => {
-  try { return process.env.FREEFIELD_GPU_PROBLEM ? JSON.parse(process.env.FREEFIELD_GPU_PROBLEM) as Record<string, string> : null; }
+  try { return process.env.TOKENXYZ_CREATOR_GPU_PROBLEM ? JSON.parse(process.env.TOKENXYZ_CREATOR_GPU_PROBLEM) as Record<string, string> : null; }
   catch { return null; }
 })();
 
 /** A call to the gateway with its token. Calls that ask Hugging Face (a token, the licenses) get longer. */
 function gateway(path: string, init: RequestInit = {}, timeoutMs = init.method && init.method !== "GET" ? 45_000 : 8000): Promise<Response> {
   const base = process.env.COMFY_BASE_URL!.replace(/\/$/, "");
-  const auth: Record<string, string> = process.env.FREEFIELD_TOKEN ? { authorization: `Bearer ${process.env.FREEFIELD_TOKEN}` } : {};
+  const auth: Record<string, string> = process.env.TOKENXYZ_CREATOR_TOKEN ? { authorization: `Bearer ${process.env.TOKENXYZ_CREATOR_TOKEN}` } : {};
   return fetch(`${base}${path}`, { ...init, headers: { ...(init.headers as Record<string, string> ?? {}), ...auth },
     signal: AbortSignal.timeout(timeoutMs) });
 }
 
 // Only known for a backend that is always on (a pod, your own GPU), which downloads its own models: a pod with
-// FREEFIELD_PACKS=image,upscale cannot run Face Swap. Modal is never asked, since asking would wake a GPU, and it has
+// TOKENXYZ_CREATOR_PACKS=image,upscale cannot run Face Swap. Modal is never asked, since asking would wake a GPU, and it has
 // every pack. Kept 30 s, 3 s while a download runs (the bar in the studio moves).
 type Backend = { at: number; files: Set<string> | null; downloads: Downloads | null };
 let backend: Backend = { at: 0, files: null, downloads: null };
@@ -152,12 +152,12 @@ async function backendState(fresh = false): Promise<Backend> {
   const moving = backend.downloads?.job?.state === "running" || Boolean(backend.downloads?.queued?.length);
   if (!fresh && Date.now() - backend.at < (moving ? 3000 : 30_000)) return backend;
   const [files, downloads] = await Promise.all([
-    gateway("/freefield/models").then(async (r) => {
+    gateway("/tokenxyz-creator/models").then(async (r) => {
       if (!r.ok) return null;
       const body = await r.json() as { folders?: Record<string, string[]> };
       return new Set(Object.entries(body.folders ?? {}).flatMap(([dir, names]) => names.map((n) => `${dir}/${n.split(/[\\/]/).pop()}`)));
     }).catch(() => null),   // an older gateway or ComfyUI still starting: nothing is marked
-    gateway("/freefield/downloads").then(async (r) => (r.ok ? await r.json() as Downloads : null)).catch(() => null),
+    gateway("/tokenxyz-creator/downloads").then(async (r) => (r.ok ? await r.json() as Downloads : null)).catch(() => null),
   ]);
   backend = { at: Date.now(), files, downloads };
   return backend;
@@ -306,7 +306,7 @@ function startRun(app: App, values: Values, preset?: string, owner?: string, var
 }
 
 const DONE = ["succeeded", "failed", "canceled", "expired", "lost"];
-// runs accepted whose upload is still being read count too, so two requests at once cannot both pass FREEFIELD_MAX_ACTIVE
+// runs accepted whose upload is still being read count too, so two requests at once cannot both pass TOKENXYZ_CREATOR_MAX_ACTIVE
 let admitting = 0;
 const activeRuns = () => history.list(undefined, 50).filter((e) => !DONE.includes(e.status)).length + admitting;
 
@@ -326,7 +326,7 @@ async function gpuStatus(withDevice = false) {
   let device: unknown = null;
   try {
     const r = getRunner();
-    const res = await fetch(`${r.baseUrl}/freefield/status`, {
+    const res = await fetch(`${r.baseUrl}/tokenxyz-creator/status`, {
       headers: r.token ? { authorization: `Bearer ${r.token}` } : {}, signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {
@@ -399,19 +399,19 @@ const server = createServer(async (req, res) => {
         if (!app?.workflowPath) return send(res, 404, { error: "no workflow" });
         const body = readFileSync(app.workflowPath);
         res.writeHead(200, { "content-type": "application/json; charset=utf-8", "content-length": body.byteLength, "cache-control": "no-cache",
-          "content-disposition": `attachment; filename="freefield-${app.id}.json"` });
+          "content-disposition": `attachment; filename="tokenxyz-creator-${app.id}.json"` });
         return res.end(body);
       }
       if (req.method === "POST" && area === "apps" && sub === "run") {
         const app = byId.get(id);
         if (!app) return send(res, 404, { error: "unknown app" });
         if (!app.workflowPath) throw new InputError(`${app.id} has no workflow yet`);
-        if (!runnable(app)) throw new InputError(`${app.id} is a draft; start the server with FREEFIELD_DRAFTS=1 to run it anyway`);
+        if (!runnable(app)) throw new InputError(`${app.id} is a draft; start the server with TOKENXYZ_CREATOR_DRAFTS=1 to run it anyway`);
         // ?variant=lite runs the smaller copies of its models (lite/README.md); an app without them runs full
         const variant: Variant = hasLite(app) ? parseVariant(url.searchParams.get("variant")) : "full";
         if (variant === "lite" && !liteHere) {
           throw new InputError(`${app.id}: this backend runs the full version only. On Modal, download the lite pack `
-            + `(modal run infra/modal_app.py::download --pack ${app.pack}-lite), then set FREEFIELD_LITE=1`);
+            + `(modal run infra/modal_app.py::download --pack ${app.pack}-lite), then set TOKENXYZ_CREATOR_LITE=1`);
         }
         const { files, downloads } = await backendState();
         const need = needOf(app, files, downloads, variant);
@@ -467,23 +467,23 @@ const server = createServer(async (req, res) => {
         };
         if (req.method === "GET" && !id) return send(res, 200, await modelsView(url.searchParams.get("fresh") === "1"));
         if (req.method === "GET" && id === "licenses") {
-          return relay(await gateway(`/freefield/licenses?repos=${encodeURIComponent(url.searchParams.get("repos") ?? "")}`, {}, 45_000));
+          return relay(await gateway(`/tokenxyz-creator/licenses?repos=${encodeURIComponent(url.searchParams.get("repos") ?? "")}`, {}, 45_000));
         }
         if (req.method === "POST" && id === "download") {
           const body = await (await toRequest(req)).json().catch(() => null) as { packs?: unknown } | null;
           if (!body || !Array.isArray(body.packs) || !body.packs.every((p) => typeof p === "string")) throw new InputError('expected JSON { "packs": [...] }');
-          return relay(await gateway("/freefield/downloads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ packs: body.packs }) }));
+          return relay(await gateway("/tokenxyz-creator/downloads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ packs: body.packs }) }));
         }
         if (id === "token" && req.method === "PUT") {
           // a token is a password to the owner's Hugging Face account: not over plain http to a bare IP (a Vast.ai port)
           if (plainHttpToIp(req)) {
-            return send(res, 400, { error: "open Freefield through its https link to paste a token (it is in the log, the line with trycloudflare.com): over plain http, anyone on the way could read it" });
+            return send(res, 400, { error: "open Tokenxyz Creator through its https link to paste a token (it is in the log, the line with trycloudflare.com): over plain http, anyone on the way could read it" });
           }
           const body = await (await toRequest(req)).json().catch(() => null) as { token?: unknown } | null;
           if (!body || typeof body.token !== "string") throw new InputError('expected JSON { "token": "hf_..." }');
-          return relay(await gateway("/freefield/hf-token", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: body.token }) }));
+          return relay(await gateway("/tokenxyz-creator/hf-token", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: body.token }) }));
         }
-        if (id === "token" && req.method === "DELETE") return relay(await gateway("/freefield/hf-token", { method: "DELETE" }));
+        if (id === "token" && req.method === "DELETE") return relay(await gateway("/tokenxyz-creator/hf-token", { method: "DELETE" }));
       }
       if (area === "desktop-icon" && req.method === "POST" && parts.length === 2) {
         const body = await (await toRequest(req)).json().catch(() => null) as { want?: unknown } | null;
@@ -535,5 +535,5 @@ const server = createServer(async (req, res) => {
 // runs that were still going when the server stopped are followed again
 history.resume(async (jobId) => getRunner().jobs().get(jobId));
 
-server.listen(port, host, () => console.log(`freefield on http://${host}:${port} (${apps.length} apps)`
+server.listen(port, host, () => console.log(`tokenxyz-creator on http://${host}:${port} (${apps.length} apps)`
   + (guard.passcode ? " · passcode required" : "") + (guard.maxRunsPerDay ? ` · ${guard.maxRunsPerDay} runs a day` : "")));

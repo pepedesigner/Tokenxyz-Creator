@@ -1,5 +1,5 @@
 {
-  "_doc": "Smaller copies of model files, in quantized formats that ComfyUI loads with the same node (see lite/README.md). Key: the base name of the file an app.json loads. The registry attaches each one to that model as `lite`; tools/catalog.py builds packs/<pack>-lite.json and the VRAM map from them; the runner swaps the names when an app runs lite. source \"freefield\": made with tools/quantize.py (lite/quantize.json) and published under the Freefield account; until a run of lab/lite_modal.py measures them, their sizes are estimates.",
+  "_doc": "Smaller copies of model files, in quantized formats that ComfyUI loads with the same node (see lite/README.md). Key: the base name of the file an app.json loads. The registry attaches each one to that model as `lite`; tools/catalog.py builds packs/<pack>-lite.json and the VRAM map from them; the runner swaps the names when an app runs lite. source \"tokenxyz-creator\": made with tools/quantize.py (lite/quantize.json) and published under the Tokenxyz Creator account; until a run of lab/lite_modal.py measures them, their sizes are estimates.",
   "variants": {
     "flux3-image-klein-int8-convrot.safetensors": {
       "repo": "black-forest-labs/flux-3-image-klein-comfy",
@@ -13,7 +13,7 @@
       "file": "diffusion_models/ltx-2.5-22b-distilled-transformer-w4a8.safetensors",
       "gb": 12.52,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "LTX-2.x Community License",
       "gated": false
     },
@@ -85,7 +85,7 @@
       "file": "text_encoders/gemma4-12b-with-proj-ltx-2.5-w4a8.safetensors",
       "gb": 10.6,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "LTX-2.x Community License",
       "gated": false
     },
@@ -94,7 +94,7 @@
       "file": "diffusion_models/wan2.1_i2v_480p_14B_w4a8.safetensors",
       "gb": 9.24,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "Apache-2.0",
       "gated": false
     },
@@ -103,7 +103,7 @@
       "file": "diffusion_models/wan2.2_fun_camera_high_noise_14B_w4a8.safetensors",
       "gb": 9.06,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "Apache-2.0",
       "gated": false
     },
@@ -112,7 +112,7 @@
       "file": "diffusion_models/wan2.2_fun_camera_low_noise_14B_w4a8.safetensors",
       "gb": 9.06,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "Apache-2.0",
       "gated": false
     },
@@ -121,7 +121,7 @@
       "file": "diffusion_models/wan_animate_2_distill_w4a8.safetensors",
       "gb": 9.59,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "Apache-2.0",
       "gated": false
     },
@@ -130,7 +130,7 @@
       "file": "text_encoders/minimax_music3_text_encoder_pruned_w4a8.safetensors",
       "gb": 5.91,
       "format": "w4a8",
-      "source": "freefield",
+      "source": "tokenxyz-creator",
       "license": "MiniMax-Music3 Community License",
       "gated": false
     }

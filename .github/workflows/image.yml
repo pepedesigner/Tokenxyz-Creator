@@ -1,7 +1,7 @@
 # The Docker image for RunPod, Vast.ai and any Docker host with an NVIDIA GPU (Dockerfile, infra/pod.py).
 # Every change that reaches the image is first built for CPU and run end to end (tools/pod_smoke.sh: the smoke app
 # through studio → gateway → ComfyUI); on main and on version tags the GPU image is then published to
-# ghcr.io/neuregex/freefield (:latest, :sha-<commit>, :<version>). To try a branch on a real GPU before merging, add it
+# ghcr.io/pepedesigner/tokenxyz-creator (:latest, :sha-<commit>, :<version>). To try a branch on a real GPU before merging, add it
 # to `push.branches`: it publishes :<branch> instead of :latest.
 name: image
 
@@ -31,13 +31,13 @@ jobs:
         with:
           context: .
           load: true
-          tags: freefield:cpu
+          tags: tokenxyz-creator:cpu
           build-args: |
             TORCH_INDEX=https://download.pytorch.org/whl/cpu
             TUNNEL=0
           cache-from: type=gha,scope=cpu
           cache-to: type=gha,scope=cpu,mode=max
-      - run: bash tools/pod_smoke.sh freefield:cpu
+      - run: bash tools/pod_smoke.sh tokenxyz-creator:cpu
         env:
           SMOKE_LOG: ${{ runner.temp }}/smoke.log
       - if: failure()
@@ -67,7 +67,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/freefield
+          images: ghcr.io/${{ github.repository_owner }}/tokenxyz-creator
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=branch,enable=${{ github.ref_name != 'main' }}
@@ -79,5 +79,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/freefield:buildcache
-          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/freefield:buildcache,mode=max
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/tokenxyz-creator:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/tokenxyz-creator:buildcache,mode=max

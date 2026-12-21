@@ -30,7 +30,7 @@ export const mygpu = {
   pick: valid(store.get("mygpu")),
   /** the backend's GPU once it said (/api/gpu?device=1): { name, vram_gb, ram_gb, tier, ram, always_on } */
   backend: null,
-  /** this backend runs the lite versions (/api/apps lite_here: your own GPU, a pod, or Modal with FREEFIELD_LITE=1) */
+  /** this backend runs the lite versions (/api/apps lite_here: your own GPU, a pod, or Modal with TOKENXYZ_CREATOR_LITE=1) */
   liteHere: false,
   listeners: new Set(),
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },

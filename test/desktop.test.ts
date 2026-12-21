@@ -13,7 +13,7 @@ test("no launcher, no question: RunPod, Vast.ai and the demo never see the card"
 
 test("the launcher's studio asks once, keeps the answer in the volume, and a made icon stays made", () => {
   const data = mkdtempSync(join(tmpdir(), "ff-icon-"));
-  const icon = DesktopIcon.fromEnv({ FREEFIELD_DESKTOP_ICON: "1", FREEFIELD_DATA: data });
+  const icon = DesktopIcon.fromEnv({ TOKENXYZ_CREATOR_DESKTOP_ICON: "1", TOKENXYZ_CREATOR_DATA: data });
   assert.equal(icon.state(), "ask");
   assert.equal(icon.answer(true), "wanted");
   assert.equal(icon.state(), "wanted");

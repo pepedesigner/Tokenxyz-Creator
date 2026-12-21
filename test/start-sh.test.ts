@@ -26,7 +26,7 @@ case "$1" in
     if [ -f "$M/info" ]; then cat "$M/info"; exit 0; fi
     echo "linux|27.3.1|67430019072|/var/lib/docker|Ubuntu 24.04.3 LTS"; exit 0 ;;
   container)
-    [ -d "$c" ] || { echo "Error: No such container: freefield" >&2; exit 1; }
+    [ -d "$c" ] || { echo "Error: No such container: tokenxyz-creator" >&2; exit 1; }
     f="$5"
     case "$f" in
       *'.State.Status}}|{{.Image'*) echo "$(cat "$c/status")|$(cat "$c/image")" ;;
@@ -38,7 +38,7 @@ case "$1" in
     exit 0 ;;
   pull)
     if [ -f "$M/pull_fail" ]; then echo "error pulling" >&2; exit 1; fi
-    cp "$M/next_image" "$M/image"; echo "latest: Pulling from neuregex/freefield"; exit 0 ;;
+    cp "$M/next_image" "$M/image"; echo "latest: Pulling from pepedesigner/Tokenxyz-Creator"; exit 0 ;;
   image)
     if [ "$2" = inspect ]; then [ -f "$M/image" ] && cat "$M/image" && exit 0; exit 1; fi
     exit 0 ;;
@@ -63,7 +63,7 @@ case "$1" in
   stop) echo exited > "$c/status"; exit 0 ;;
   rm) rm -rf "$c"; exit 0 ;;
   logs) cat "$M/logs" 2>/dev/null; exit 0 ;;
-  exec) echo "1000000000 /workspace/freefield/models/.incoming"; exit 0 ;;
+  exec) echo "1000000000 /workspace/tokenxyz-creator/models/.incoming"; exit 0 ;;
   volume) exit 0 ;;
 esac
 exit 0
@@ -78,16 +78,16 @@ esac
 `;
 
 const READY_LOG = [
-  "packs image-flux3, upscale: 40 files, 2 to download (22.9 GB); 500 GB free in /workspace/freefield",
+  "packs image-flux3, upscale: 40 files, 2 to download (22.9 GB); 500 GB free in /workspace/tokenxyz-creator",
   "  ↓ flux-3-klein.safetensors  11.5 GB",
   "  ↓ qwen3-4b.safetensors  8.0 GB",
   "models ready in 95 s",
   "",
   "========================================================================",
-  "Freefield is ready on this computer.",
+  "Tokenxyz Creator is ready on this computer.",
   "  Open:      http://127.0.0.1:3000/?key=Zq0vSECRET",
-  "  Passcode:  Zq0vSECRET   (kept in /workspace/freefield/passcode; FREEFIELD_PASSCODE sets your own)",
-  "  Your own studio instead, in its .env: COMFY_BASE_URL=<port 8000 of this machine> and FREEFIELD_TOKEN=tok123 and FREEFIELD_BACKEND_NAME=this computer",
+  "  Passcode:  Zq0vSECRET   (kept in /workspace/tokenxyz-creator/passcode; TOKENXYZ_CREATOR_PASSCODE sets your own)",
+  "  Your own studio instead, in its .env: COMFY_BASE_URL=<port 8000 of this machine> and TOKENXYZ_CREATOR_TOKEN=tok123 and TOKENXYZ_CREATOR_BACKEND_NAME=this computer",
   "========================================================================",
 ].join("\n");
 
@@ -125,7 +125,7 @@ function run(setup: Setup, args: string[] = [], extraEnv: Record<string, string>
   if (setup.desktop) writeFileSync(join(mock, "info"), "linux|28.5.1|33608093696|/var/lib/docker|Docker Desktop\n");
   put("xdg-open", `#!/bin/bash\necho "$1" > "$MOCK/opened"\n`);
   put("explorer.exe", `#!/bin/bash\necho "$1" > "$MOCK/opened_windows"\n`);
-  put("curl", `#!/bin/bash\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && { echo "# neuregex/freefield launcher" > "$2"; }; shift; done\n`);
+  put("curl", `#!/bin/bash\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && { echo "# pepedesigner/Tokenxyz-Creator launcher" > "$2"; }; shift; done\n`);
   put("findmnt", "#!/bin/bash\necho /dev/sda1\n");
   put("lsblk", `#!/bin/bash\n${setup.hdd ? "echo 1" : "echo 0"}\n`);
   if (setup.infoError) writeFileSync(join(mock, "info_error"), setup.infoError);
@@ -168,7 +168,7 @@ test("no NVIDIA GPU: points to RunPod and Vast.ai and stops", { skip: !canRun },
 test("a driver older than CUDA 13 and a card older than Turing are refused", { skip: !canRun }, () => {
   const old = run({ cuda: "12.4" });
   assert.equal(old.code, 1);
-  assert.match(old.out, /goes up to CUDA 12\.4, and Freefield needs CUDA 13 \(driver 580 or newer\)/);
+  assert.match(old.out, /goes up to CUDA 12\.4, and Tokenxyz Creator needs CUDA 13 \(driver 580 or newer\)/);
   const pascal = run({ gpu: "NVIDIA GeForce GTX 1080 Ti, 11264", cc: "6.1" });
   assert.equal(pascal.code, 1);
   assert.match(pascal.out, /GTX 1080 Ti is older than what CUDA 13 supports/);
@@ -196,60 +196,60 @@ test("first start: pull, run on 127.0.0.1 with the token in the environment, ope
   assert.match(r.out, /Downloading the models \(22\.9 GB, only this once\)/);
   assert.match(r.out, /\[ok\] flux-3-klein\.safetensors {2}11\.5 GB/);
   assert.match(r.out, /Models ready \(1 min 35 s\)/);
-  assert.match(r.out, /Freefield is ready: http:\/\/127\.0\.0\.1:3\d{3}\/\?key=Zq0vSECRET/);
+  assert.match(r.out, /Tokenxyz Creator is ready: http:\/\/127\.0\.0\.1:3\d{3}\/\?key=Zq0vSECRET/);
   assert.match(r.opened, /^http:\/\/127\.0\.0\.1:3\d{3}\/\?key=Zq0vSECRET$/);
   assert.match(r.map, /^127\.0\.0\.1:3\d{3}:3000$/);
-  assert.match(r.calls, /^run -d --name freefield --gpus all -p 127\.0\.0\.1:3\d{3}:3000 -v freefield:\/workspace -e HF_TOKEN ghcr\.io\/neuregex\/freefield:latest$/m);
+  assert.match(r.calls, /^run -d --name tokenxyz-creator --gpus all -p 127\.0\.0\.1:3\d{3}:3000 -v tokenxyz-creator:\/workspace -e HF_TOKEN ghcr\.io\/neuregex\/tokenxyz-creator:latest$/m);
   assert.doesNotMatch(r.calls, /hf_abc123/, "the token never goes on the command line");
   assert.match(r.boxEnv, /^HF_TOKEN=hf_abc123$/m, "it reaches the container, trimmed");
-  assert.match(r.out, /Freefield keeps running\. Stop it later with: bash .*freefield\/start\.sh stop/);
+  assert.match(r.out, /Tokenxyz Creator keeps running\. Stop it later with: bash .*tokenxyz-creator\/start\.sh stop/);
   assert.doesNotMatch(r.calls, /^stop/m, "without a terminal to wait in, it is left running");
-  assert.ok(existsSync(join(r.data, "freefield", "start.sh")), "it keeps a copy for stop, logs and uninstall");
+  assert.ok(existsSync(join(r.data, "tokenxyz-creator", "start.sh")), "it keeps a copy for stop, logs and uninstall");
 });
 
 test("already running: no pull and no run, only the link again", { skip: !canRun }, () => {
   const r = run({ box: { status: "running", image: "sha256:old", port: "127.0.0.1|3004" } });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /Freefield is already running/);
+  assert.match(r.out, /Tokenxyz Creator is already running/);
   assert.doesNotMatch(r.out, /Downloading the models/, "what the log said before is not told again");
-  assert.match(r.out, /Freefield is ready: http:\/\/127\.0\.0\.1:3004\/\?key=Zq0vSECRET/);
+  assert.match(r.out, /Tokenxyz Creator is ready: http:\/\/127\.0\.0\.1:3004\/\?key=Zq0vSECRET/);
   assert.doesNotMatch(r.calls, /^(pull|run)/m);
 });
 
 test("a new image: the container is made again with its env and port, and the old image goes", { skip: !canRun }, () => {
   const r = run({
-    box: { status: "exited", image: "sha256:old", env: "FREEFIELD_PACKS=all-lite\nHF_TOKEN=hf_keep", port: "127.0.0.1|3005" },
+    box: { status: "exited", image: "sha256:old", env: "TOKENXYZ_CREATOR_PACKS=all-lite\nHF_TOKEN=hf_keep", port: "127.0.0.1|3005" },
     nextImage: "sha256:new",
   });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /There is a new version of Freefield/);
-  assert.match(r.calls, /^rm -f freefield$/m);
-  assert.match(r.calls, /^run .* -p 127\.0\.0\.1:3005:3000 .*-e FREEFIELD_PACKS -e HF_TOKEN /m);
-  assert.match(r.boxEnv, /^FREEFIELD_PACKS=all-lite$/m);
+  assert.match(r.out, /There is a new version of Tokenxyz Creator/);
+  assert.match(r.calls, /^rm -f tokenxyz-creator$/m);
+  assert.match(r.calls, /^run .* -p 127\.0\.0\.1:3005:3000 .*-e TOKENXYZ_CREATOR_PACKS -e HF_TOKEN /m);
+  assert.match(r.boxEnv, /^TOKENXYZ_CREATOR_PACKS=all-lite$/m);
   assert.match(r.calls, /^image rm sha256:old$/m);
 });
 
 test("same image and nothing to change: docker start, not a new container", { skip: !canRun }, () => {
   const r = run({ box: { status: "exited", image: "sha256:same", port: "127.0.0.1|3000" }, nextImage: "sha256:same" });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /Starting Freefield/);
-  assert.match(r.calls, /^start freefield$/m);
+  assert.match(r.out, /Starting Tokenxyz Creator/);
+  assert.match(r.calls, /^start tokenxyz-creator$/m);
   assert.doesNotMatch(r.calls, /^run /m);
 });
 
 test("docker run cannot reach the GPU: the toolkit's two commands", { skip: !canRun }, () => {
   const r = run({ runFail: 'docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]].' });
   assert.equal(r.code, 1);
-  assert.match(r.out, /Freefield did not start/);
+  assert.match(r.out, /Tokenxyz Creator did not start/);
   assert.match(r.out, /sudo nvidia-ctk runtime configure --runtime=docker/);
 });
 
 test("it dies while loading: the end of the log, the memory hint, and a saved log without the passcode", { skip: !canRun }, () => {
   const r = run({ exitAfterRun: true, logs: "packs image-flux3: 40 files, 0 to download (0.0 GB); 500 GB free\nKilled\n  Open: http://127.0.0.1:3000/?key=LEAKED" });
   assert.equal(r.code, 1);
-  assert.match(r.out, /Freefield stopped \(exit code 137\)/);
+  assert.match(r.out, /Tokenxyz Creator stopped \(exit code 137\)/);
   assert.match(r.out, /It ran out of memory/);
-  const log = readFileSync(join(r.data, "freefield", "freefield-log.txt"), "utf8");
+  const log = readFileSync(join(r.data, "tokenxyz-creator", "tokenxyz-creator-log.txt"), "utf8");
   assert.doesNotMatch(log, /LEAKED/);
   assert.match(log, /\?key=<passcode>/);
 });
@@ -258,7 +258,7 @@ test("stop stops; uninstall without a terminal answers no and removes nothing", 
   const stop = run({ box: { status: "running", image: "sha256:x" } }, ["stop"]);
   assert.equal(stop.code, 0);
   assert.match(stop.out, /Stopped\. The models and the history stay/);
-  assert.match(stop.calls, /^stop -t 30 freefield$/m);
+  assert.match(stop.calls, /^stop -t 30 tokenxyz-creator$/m);
   const un = run({ box: { status: "running", image: "sha256:x" } }, ["uninstall"]);
   assert.equal(un.code, 0);
   assert.doesNotMatch(un.calls, /^(rm|volume|image rm)/m);

@@ -13,8 +13,8 @@ export type Lite = {
   gb: number;
   /** nvfp4, mxfp8, w4a8, w6a8… (lite/README.md) */
   format: string;
-  /** official: published by the model's makers or Comfy-Org; freefield: made by tools/quantize.py */
-  source: "official" | "freefield";
+  /** official: published by the model's makers or Comfy-Org; tokenxyz-creator: made by tools/quantize.py */
+  source: "official" | "tokenxyz-creator";
   license?: string;
   gated?: boolean;
 };

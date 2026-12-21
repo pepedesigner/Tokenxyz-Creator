@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Hugging Face model cards of the lite copies Freefield makes (lite/quantize.json → lite/cards/<repo>.md).
+"""The Hugging Face model cards of the lite copies Tokenxyz Creator makes (lite/quantize.json → lite/cards/<repo>.md).
 
     python tools/lite_cards.py            # writes lite/cards/*.md from the reports and the measurements
 

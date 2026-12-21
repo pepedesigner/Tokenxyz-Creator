@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Freefield in one container, for a GPU rented by the hour: RunPod, Vast.ai, or any Docker host with an NVIDIA GPU.
+"""Tokenxyz Creator in one container, for a GPU rented by the hour: RunPod, Vast.ai, or any Docker host with an NVIDIA GPU.
 
 The Docker image (Dockerfile at the repo root) runs this when the container starts:
 
-1. starts downloading the model files of FREEFIELD_PACKS into FREEFIELD_DATA/models, in the background, skipping what
+1. starts downloading the model files of TOKENXYZ_CREATOR_PACKS into TOKENXYZ_CREATOR_DATA/models, in the background, skipping what
    is already there (a pod's volume keeps them, so a restart downloads nothing);
 2. meanwhile starts ComfyUI + comfy-api-proxy + the gateway, and the web studio in front (tools/local_backend.py serve
    --studio): it opens in a minute or two, shows how the download goes, and each app works as soon as its files are in;
-3. prints the link to open, with the passcode in it, and writes it to FREEFIELD_DATA/link.txt.
+3. prints the link to open, with the passcode in it, and writes it to TOKENXYZ_CREATOR_DATA/link.txt.
 A model that asks you to accept its license on Hugging Face waits for a token: the studio's Models panel says which
 licenses to accept, takes the token and downloads what was waiting, without a restart. It also downloads more packs.
 
 Environment, all optional:
-  FREEFIELD_PACKS       packs to download, comma-separated, or `all`, `all-lite` or `none` (default: image-flux3,upscale);
+  TOKENXYZ_CREATOR_PACKS       packs to download, comma-separated, or `all`, `all-lite` or `none` (default: image-flux3,upscale);
                         `<pack>-lite` downloads the lite version of a pack's apps (lite/README.md), for cards under 24 GB
   HF_TOKEN              for models with a license to accept on Hugging Face (FLUX 3 Klein, LTX-2.5); a token pasted
-                        in the studio is kept in FREEFIELD_DATA/hf_token and used instead
-  FREEFIELD_PASSCODE    the studio's passcode (default: a random one, kept in FREEFIELD_DATA/passcode)
-  FREEFIELD_TOKEN       the gateway's token, for a studio on your own computer pointed at port 8000
-                        (default: a random one, kept in FREEFIELD_DATA/token)
-  FREEFIELD_DATA        models, history and the two keys (default /workspace/freefield: RunPod's volume)
-  FREEFIELD_COMFY_ARGS  extra ComfyUI flags, e.g. "--lowvram" or "--cpu"
-  FREEFIELD_TUNNEL=1    also open a Cloudflare quick tunnel (https) to the studio: for hosts that only give a plain
+                        in the studio is kept in TOKENXYZ_CREATOR_DATA/hf_token and used instead
+  TOKENXYZ_CREATOR_PASSCODE    the studio's passcode (default: a random one, kept in TOKENXYZ_CREATOR_DATA/passcode)
+  TOKENXYZ_CREATOR_TOKEN       the gateway's token, for a studio on your own computer pointed at port 8000
+                        (default: a random one, kept in TOKENXYZ_CREATOR_DATA/token)
+  TOKENXYZ_CREATOR_DATA        models, history and the two keys (default /workspace/tokenxyz-creator: RunPod's volume)
+  TOKENXYZ_CREATOR_COMFY_ARGS  extra ComfyUI flags, e.g. "--lowvram" or "--cpu"
+  TOKENXYZ_CREATOR_TUNNEL=1    also open a Cloudflare quick tunnel (https) to the studio: for hosts that only give a plain
                         http IP:port, like Vast.ai
 """
 from __future__ import annotations
@@ -39,8 +39,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COMFY = Path(os.environ.get("FREEFIELD_COMFY_DIR", "/comfyui"))
-DATA = Path(os.environ.get("FREEFIELD_DATA", "/workspace/freefield"))
+COMFY = Path(os.environ.get("TOKENXYZ_CREATOR_COMFY_DIR", "/comfyui"))
+DATA = Path(os.environ.get("TOKENXYZ_CREATOR_DATA", "/workspace/tokenxyz-creator"))
 MODELS = DATA / "models"
 STUDIO_PORT = 3000
 GATEWAY_PORT = 8000
@@ -79,7 +79,7 @@ def expand_all(word: str, known: dict[str, dict]) -> list[str]:
 
 
 def wanted_packs() -> list[str]:
-    raw = os.environ.get("FREEFIELD_PACKS", DEFAULT_PACKS).replace(" ", "")
+    raw = os.environ.get("TOKENXYZ_CREATOR_PACKS", DEFAULT_PACKS).replace(" ", "")
     if raw.lower() in ("", "none", "0"):
         return []
     known = packs()
@@ -88,14 +88,14 @@ def wanted_packs() -> list[str]:
     names = [n for n in raw.split(",") if n]
     unknown = [n for n in names if n not in known]
     if unknown:
-        say(f"! unknown pack {', '.join(unknown)} in FREEFIELD_PACKS (packs: {', '.join(known)}); skipped")
+        say(f"! unknown pack {', '.join(unknown)} in TOKENXYZ_CREATOR_PACKS (packs: {', '.join(known)}); skipped")
     return [n for n in names if n in known and n != "core"]
 
 
 def plan(names: list[str]) -> tuple[int, float]:
     """Say what the packs need and whether the disk can take it: (files still to download, their GB)."""
     if not names:
-        say("FREEFIELD_PACKS=none: no models downloaded (the smoke apps still run)")
+        say("TOKENXYZ_CREATOR_PACKS=none: no models downloaded (the smoke apps still run)")
         return 0, 0.0
     all_packs = packs()
     files = {(m["repo"], m["file"]): m for n in names for m in all_packs[n]["models"]}
@@ -106,7 +106,7 @@ def plan(names: list[str]) -> tuple[int, float]:
         f"{free:.0f} GB free in {DATA}")
     if need > free - 2:
         say(f"! not enough disk for all of it: give the pod a volume of at least {need + 10:.0f} GB "
-            f"(RunPod: Volume Disk; Vast: Disk Space), or fewer packs in FREEFIELD_PACKS")
+            f"(RunPod: Volume Disk; Vast: Disk Space), or fewer packs in TOKENXYZ_CREATOR_PACKS")
     return len(todo), need
 
 
@@ -147,7 +147,7 @@ def gpu_problem() -> dict | None:
     """A GPU this image cannot use, said plainly before anything else: a card older than CUDA 13 supports fails with an
     obscure error, and a driver older than CUDA 13 makes ComfyUI fall back to the CPU without a word. The studio shows
     it too ({"kind": "driver" | "nogpu" | "old", ...})."""
-    if "--cpu" in os.environ.get("FREEFIELD_COMFY_ARGS", ""):
+    if "--cpu" in os.environ.get("TOKENXYZ_CREATOR_COMFY_ARGS", ""):
         return None
     probe = ("import json, torch; ok = torch.cuda.is_available(); print(json.dumps({'ok': ok, 'cuda': torch.version.cuda,"
              " 'name': torch.cuda.get_device_name(0) if ok else None, 'cap': list(torch.cuda.get_device_capability(0)) if ok else None}))")
@@ -186,10 +186,10 @@ def gpu_problem() -> dict | None:
 
 
 def model_paths() -> None:
-    """Point ComfyUI at DATA/models, wherever FREEFIELD_DATA says it is (the image was built for the default)."""
+    """Point ComfyUI at DATA/models, wherever TOKENXYZ_CREATOR_DATA says it is (the image was built for the default)."""
     common = (ROOT / "infra" / "common.py").read_text(encoding="utf-8")
     dirs = re.findall(r'"(\w+)"', re.search(r"^MODEL_DIRS = \[(.*?)\]", common, re.M | re.S)[1])
-    lines = ["freefield:", f"  base_path: {MODELS.as_posix()}"] + [f"  {d}: {d}" for d in dirs]
+    lines = ["tokenxyz-creator:", f"  base_path: {MODELS.as_posix()}"] + [f"  {d}: {d}" for d in dirs]
     (COMFY / "extra_model_paths.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     for d in dirs:
         (MODELS / d).mkdir(parents=True, exist_ok=True)
@@ -211,7 +211,7 @@ def tunnel() -> tuple[subprocess.Popen | None, str | None]:
     """A Cloudflare quick tunnel to the studio (https://<random>.trycloudflare.com), or (None, None)."""
     exe = shutil.which("cloudflared")
     if not exe:
-        say("! FREEFIELD_TUNNEL=1 but cloudflared is not in this image")
+        say("! TOKENXYZ_CREATOR_TUNNEL=1 but cloudflared is not in this image")
         return None, None
     proc = subprocess.Popen([exe, "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{STUDIO_PORT}"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
@@ -233,10 +233,10 @@ def tunnel() -> tuple[subprocess.Popen | None, str | None]:
 
 def main() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
-    say(f"Freefield pod · data in {DATA}")
-    passcode = kept_secret("passcode", "FREEFIELD_PASSCODE")
-    token = kept_secret("token", "FREEFIELD_TOKEN")
-    os.environ["FREEFIELD_HF_TOKEN_FILE"] = str(DATA / "hf_token")   # a token pasted in the studio stays in the volume
+    say(f"Tokenxyz Creator pod · data in {DATA}")
+    passcode = kept_secret("passcode", "TOKENXYZ_CREATOR_PASSCODE")
+    token = kept_secret("token", "TOKENXYZ_CREATOR_TOKEN")
+    os.environ["TOKENXYZ_CREATOR_HF_TOKEN_FILE"] = str(DATA / "hf_token")   # a token pasted in the studio stays in the volume
     os.environ["HF_XET_CHUNK_CACHE_SIZE_BYTES"] = "0"                # no second copy of the weights in a download cache
     model_paths()
     forget_stale_download()
@@ -246,17 +246,17 @@ def main() -> None:
     problem = gpu_problem()
 
     provider, studio_url, gateway_url = where()
-    backend_name = os.environ.get("FREEFIELD_BACKEND_NAME", provider)
-    env = {**os.environ, "FREEFIELD_POD": "1", "FREEFIELD_TOKEN": token, "FREEFIELD_PASSCODE": passcode, "FREEFIELD_OUT": str(DATA / "out"),
-           "FREEFIELD_SHARED_HISTORY": "1",   # one owner: every browser with the passcode sees the same history
-           "FREEFIELD_BACKEND_NAME": backend_name,
-           "FREEFIELD_MAX_UPLOAD_MB": os.environ.get("FREEFIELD_MAX_UPLOAD_MB", "1024"),
-           "FREEFIELD_PUBLIC_URL": os.environ.get("FREEFIELD_PUBLIC_URL", gateway_url or ""),   # links a studio elsewhere can open
-           "FREEFIELD_GPU_PROBLEM": json.dumps(problem) if problem else ""}   # the studio shows it too
+    backend_name = os.environ.get("TOKENXYZ_CREATOR_BACKEND_NAME", provider)
+    env = {**os.environ, "TOKENXYZ_CREATOR_POD": "1", "TOKENXYZ_CREATOR_TOKEN": token, "TOKENXYZ_CREATOR_PASSCODE": passcode, "TOKENXYZ_CREATOR_OUT": str(DATA / "out"),
+           "TOKENXYZ_CREATOR_SHARED_HISTORY": "1",   # one owner: every browser with the passcode sees the same history
+           "TOKENXYZ_CREATOR_BACKEND_NAME": backend_name,
+           "TOKENXYZ_CREATOR_MAX_UPLOAD_MB": os.environ.get("TOKENXYZ_CREATOR_MAX_UPLOAD_MB", "1024"),
+           "TOKENXYZ_CREATOR_PUBLIC_URL": os.environ.get("TOKENXYZ_CREATOR_PUBLIC_URL", gateway_url or ""),   # links a studio elsewhere can open
+           "TOKENXYZ_CREATOR_GPU_PROBLEM": json.dumps(problem) if problem else ""}   # the studio shows it too
     serve = subprocess.Popen([sys.executable, str(ROOT / "tools" / "local_backend.py"), "serve", str(COMFY),
                               "--models", str(MODELS),
                               "--port", str(GATEWAY_PORT), "--studio", "--studio-host", "0.0.0.0",
-                              "--studio-port", str(STUDIO_PORT), "--", *os.environ.get("FREEFIELD_COMFY_ARGS", "").split()],
+                              "--studio-port", str(STUDIO_PORT), "--", *os.environ.get("TOKENXYZ_CREATOR_COMFY_ARGS", "").split()],
                              cwd=ROOT, env=env)
     children = [p for p in (downloader, serve) if p]
 
@@ -283,20 +283,20 @@ def main() -> None:
         stop()
         sys.exit(serve.returncode or 1)
 
-    if os.environ.get("FREEFIELD_TUNNEL") == "1":
+    if os.environ.get("TOKENXYZ_CREATOR_TUNNEL") == "1":
         proc, url = tunnel()
         if proc:
             children.append(proc)
         if url:
             studio_url = url
-    lines = ["", "=" * 72, f"Freefield is ready on {provider}."]
+    lines = ["", "=" * 72, f"Tokenxyz Creator is ready on {provider}."]
     if studio_url:
         lines.append(f"  Open:      {studio_url}/?key={passcode}")
     else:
         lines.append(f"  Open port {STUDIO_PORT} of this pod in your browser and add /?key={passcode} to the address")
     if studio_url and studio_url.startswith("http://127.0.0.1"):
         lines.append("  (from another computer on your network: this machine's IP address instead of 127.0.0.1)")
-    lines.append(f"  Passcode:  {passcode}   (kept in {DATA / 'passcode'}; FREEFIELD_PASSCODE sets your own)")
+    lines.append(f"  Passcode:  {passcode}   (kept in {DATA / 'passcode'}; TOKENXYZ_CREATOR_PASSCODE sets your own)")
     if downloader and downloader.poll() is None:
         lines.append(f"  The models are still downloading ({downloading:.1f} GB): the studio shows how it goes, and each app")
         lines.append("  works as soon as its files are in.")
@@ -304,7 +304,7 @@ def main() -> None:
         lines.append(f"  ! {problem['text']}")
     here = "this machine" if provider == "this computer" else "this pod"
     lines.append(f"  Your own studio instead, in its .env: COMFY_BASE_URL={gateway_url or f'<port {GATEWAY_PORT} of {here}>'}"
-                 f" and FREEFIELD_TOKEN={token} and FREEFIELD_BACKEND_NAME={backend_name}")
+                 f" and TOKENXYZ_CREATOR_TOKEN={token} and TOKENXYZ_CREATOR_BACKEND_NAME={backend_name}")
     if provider == "this computer":
         lines.append("  `docker stop <container>` stops it; the models and the history stay in the volume.")
     else:

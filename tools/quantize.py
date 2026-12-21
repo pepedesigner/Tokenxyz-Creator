@@ -137,7 +137,7 @@ def quantize_file(src_path: str, ref_path: str, out_path: str, device: str | Non
                     out[k] = ref.get_tensor(k).contiguous()
 
     bytes_out = sum(v.numel() * v.element_size() for v in out.values())
-    metadata["freefield_quantization"] = json.dumps({"format": FORMAT, "group_size": GROUP_SIZE,
+    metadata["tokenxyz-creator_quantization"] = json.dumps({"format": FORMAT, "group_size": GROUP_SIZE,
                                                      "source": Path(src_path).name, "reference": Path(ref_path).name})
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     tmp = f"{out_path}.partial"

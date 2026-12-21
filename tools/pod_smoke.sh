@@ -5,8 +5,8 @@
 # (HF_ENDPOINT): the gated files wait for a token, the other one fails, and the studio says which is which.
 # CI runs it on the CPU build; locally:
 #
-#   docker build --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu --build-arg TUNNEL=0 -t freefield:cpu .
-#   bash tools/pod_smoke.sh freefield:cpu
+#   docker build --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu --build-arg TUNNEL=0 -t tokenxyz-creator:cpu .
+#   bash tools/pod_smoke.sh tokenxyz-creator:cpu
 set -euo pipefail
 
 IMAGE=${1:?usage: pod_smoke.sh <image>}
@@ -18,8 +18,8 @@ trap cleanup EXIT
 fail() { echo "✗ $*" >&2; docker logs --tail 60 "$NAME" >&2 || true; exit 1; }
 
 docker run -d --name "$NAME" -p 3000:3000 -p 8000:8000 \
-  -e FREEFIELD_PACKS=image-flux3 -e HF_ENDPOINT=http://127.0.0.1:9 -e FREEFIELD_COMFY_ARGS=--cpu -e FREEFIELD_DESKTOP_ICON=1 \
-  -e FREEFIELD_PASSCODE=smoke-pass -e FREEFIELD_TOKEN=smoke-token "$IMAGE" > /dev/null
+  -e TOKENXYZ_CREATOR_PACKS=image-flux3 -e HF_ENDPOINT=http://127.0.0.1:9 -e TOKENXYZ_CREATOR_COMFY_ARGS=--cpu -e TOKENXYZ_CREATOR_DESKTOP_ICON=1 \
+  -e TOKENXYZ_CREATOR_PASSCODE=smoke-pass -e TOKENXYZ_CREATOR_TOKEN=smoke-token "$IMAGE" > /dev/null
 
 # up when the studio answers (401: the door is closed without the passcode)
 for i in $(seq 1 180); do
@@ -29,7 +29,7 @@ for i in $(seq 1 180); do
   sleep 2
 done
 [ "$code" = 401 ] || fail "the studio did not come up in 6 min (last answer: $code)"
-docker logs "$NAME" 2>&1 | grep -q "Freefield is ready" || { sleep 3; docker logs "$NAME" 2>&1 | grep -q "Freefield is ready" || fail "no ready banner"; }
+docker logs "$NAME" 2>&1 | grep -q "Tokenxyz Creator is ready" || { sleep 3; docker logs "$NAME" 2>&1 | grep -q "Tokenxyz Creator is ready" || fail "no ready banner"; }
 echo "✓ studio up, closed without the passcode"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' -c "$JAR" "$STUDIO/?key=smoke-pass")
@@ -80,20 +80,20 @@ code=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' -b "$JAR" -X PUT -H 
 code=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' -b "$JAR" -X POST -H 'content-type: application/json' \
   -d '{"packs":["nope"]}' "$STUDIO/api/models/download")
 [ "$code" = 400 ] || fail "an unknown pack was accepted ($code)"
-[ "$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:8000/freefield/downloads)" = 401 ] || fail "the gateway's downloads answered without its token"
+[ "$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:8000/tokenxyz-creator/downloads)" = 401 ] || fail "the gateway's downloads answered without its token"
 echo "✓ the Models panel refuses a malformed token and unknown packs; the gateway keeps them behind its token"
 
 # as the Windows launcher starts it: the studio asks about the desktop icon, the launcher's window makes it
 icon() { curl -sf --noproxy '*' -b "$JAR" "$STUDIO/api/gpu" | python3 -c 'import json,sys; print(json.load(sys.stdin)["desktop_icon"])'; }
 [ "$(icon)" = ask ] || fail "the studio does not ask about the desktop icon"
 curl -sf --noproxy '*' -b "$JAR" -X POST -H 'content-type: application/json' -d '{"want":true}' "$STUDIO/api/desktop-icon" > /dev/null || fail "the icon answer was refused"
-[ "$(docker exec "$NAME" cat /workspace/freefield/desktop-icon)" = wanted ] || fail "the answer is not in the volume for the launcher"
-docker exec "$NAME" sh -c 'printf created > /workspace/freefield/desktop-icon'
+[ "$(docker exec "$NAME" cat /workspace/tokenxyz-creator/desktop-icon)" = wanted ] || fail "the answer is not in the volume for the launcher"
+docker exec "$NAME" sh -c 'printf created > /workspace/tokenxyz-creator/desktop-icon'
 [ "$(icon)" = created ] || fail "the studio does not see the icon the launcher made"
 echo "✓ the desktop icon: asked in the studio, answered in the volume, made by the launcher"
 
-[ "$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:8000/freefield/status)" = 401 ] || fail "the gateway answered without its token"
-curl -sf --noproxy '*' -H "Authorization: Bearer smoke-token" http://127.0.0.1:8000/freefield/status > /dev/null || fail "the gateway refused its own token"
+[ "$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:8000/tokenxyz-creator/status)" = 401 ] || fail "the gateway answered without its token"
+curl -sf --noproxy '*' -H "Authorization: Bearer smoke-token" http://127.0.0.1:8000/tokenxyz-creator/status > /dev/null || fail "the gateway refused its own token"
 echo "✓ gateway on :8000 needs the token"
 
 run=$(curl -sf --noproxy '*' -b "$JAR" -X POST -F width=128 -F height=128 "$STUDIO/api/apps/smoke/run") || fail "POST /api/apps/smoke/run failed"

@@ -14,7 +14,7 @@ the card's budget, a PyTorch cap (torch.cuda.set_per_process_memory_fraction, fr
 allocation past it fail as it would on the card, and --disable-dynamic-vram keeps ComfyUI's own word for what it
 had to keep in RAM ("loaded partially"). Each case of lite/measure.json runs in its full and its lite version
 (lite/variants.json, plus the copies made above); the inputs it reads are made first, at full size, and are not
-measured. Results go to the "freefield-lab" volume as each case ends; at the end they are copied to
+measured. Results go to the "tokenxyz-creator-lab" volume as each case ends; at the end they are copied to
 lab/results/<run_id>, with review.html, and lab/review.py --tiers writes docs/vram-measured.json from them.
 
 Cost, at Modal's L40S rate: about 15 minutes of GPU per copy, and up to 2.5 hours per card size (cases are capped at
@@ -36,9 +36,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # lab/core.py and lab
 from infra.common import (MODELS_DIR, build_image, ensure_models, hf_secret, lab_volume, models_volume,  # noqa: E402
                           start_comfyui)
 
-GPU = os.environ.get("FREEFIELD_GPU", "L40S")
+GPU = os.environ.get("TOKENXYZ_CREATOR_GPU", "L40S")
 ROOT = Path(__file__).resolve().parent.parent
-app = modal.App("freefield-lite")
+app = modal.App("tokenxyz-creator-lite")
 image = build_image().add_local_python_source("infra")
 REPORTS = f"{MODELS_DIR}/.lite-reports"
 CONTEXT_GB = 0.45     # what a CUDA context takes on any card, outside PyTorch's allocator
@@ -58,7 +58,7 @@ def fetch(models: list[dict]) -> dict[str, str]:
 
 @app.function(image=image, gpu=GPU, volumes={"/models": models_volume}, timeout=2 * 3600, memory=49152)
 def quantize(target: dict) -> dict:
-    sys.path.insert(0, "/freefield/tools")
+    sys.path.insert(0, "/tokenxyz-creator/tools")
     import quantize as q  # tools/quantize.py
 
     out = Path(MODELS_DIR) / target["dir"] / target["name"]
@@ -103,15 +103,15 @@ def quantize_all(only: list[str]) -> list[dict]:
 
 
 # ---------------------------------------------------------------- measure
-CAP_NODE = '''"""Freefield lab: cap PyTorch's memory on this GPU to FREEFIELD_VRAM_CAP_GB, as if the card had that much."""
+CAP_NODE = '''"""Tokenxyz Creator lab: cap PyTorch's memory on this GPU to TOKENXYZ_CREATOR_VRAM_CAP_GB, as if the card had that much."""
 import os
 import torch
 NODE_CLASS_MAPPINGS = {}
-_cap = float(os.environ.get("FREEFIELD_VRAM_CAP_GB") or 0)
+_cap = float(os.environ.get("TOKENXYZ_CREATOR_VRAM_CAP_GB") or 0)
 if _cap and torch.cuda.is_available():
     _total = torch.cuda.get_device_properties(0).total_memory / 2 ** 30
     torch.cuda.set_per_process_memory_fraction(min(1.0, _cap / _total), 0)
-    print(f"[freefield] PyTorch memory capped to {_cap:.2f} of {_total:.2f} GiB")
+    print(f"[tokenxyz-creator] PyTorch memory capped to {_cap:.2f} of {_total:.2f} GiB")
 '''
 
 
@@ -124,7 +124,7 @@ def gpu_total_gib() -> float:
 @app.function(image=image, gpu=GPU, volumes={"/models": models_volume, "/lab": lab_volume},
               secrets=[hf_secret], timeout=int(2.5 * 3600), memory=81920)
 def measure(cases: list[dict], run_id: str, assets: dict[str, bytes], tier: int, missing: dict[str, str]) -> list[dict]:
-    sys.path.insert(0, "/freefield/lab")
+    sys.path.insert(0, "/tokenxyz-creator/lab")
     from core import Lab  # noqa: E402
 
     started = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -133,7 +133,7 @@ def measure(cases: list[dict], run_id: str, assets: dict[str, bytes], tier: int,
     for name, data in assets.items():
         (assets_dir / name).write_bytes(data)
     lab = Lab("http://127.0.0.1:8188", Path("/comfyui/input"), Path("/comfyui/output"), Path("/lab") / run_id,
-              apps_dir=Path("/freefield/apps"), assets_dir=assets_dir, on_case_done=lab_volume.commit, missing=missing)
+              apps_dir=Path("/tokenxyz-creator/apps"), assets_dir=assets_dir, on_case_done=lab_volume.commit, missing=missing)
     inputs = [c for c in cases if not c.get("measure")]
     measured = [c for c in cases if c.get("measure")]
     results = []
@@ -151,12 +151,12 @@ def measure(cases: list[dict], run_id: str, assets: dict[str, bytes], tier: int,
     card = tier - 0.1                                  # a "16 GB" card reports a little under 16 GiB
     reserve = total - card + COMFY_RESERVE_GB          # ComfyUI plans with the card's memory, less its usual reserve
     cap = card - CONTEXT_GB                            # PyTorch may use the card's memory, less the CUDA context
-    Path("/comfyui/custom_nodes/freefield_vram_cap.py").write_text(CAP_NODE)
+    Path("/comfyui/custom_nodes/tokenxyz-creator_vram_cap.py").write_text(CAP_NODE)
     log = Path(f"/tmp/comfyui-{tier}.log")
     print(f"card size {tier} GB on a {total:.1f} GiB GPU: --reserve-vram {reserve:.2f}, PyTorch cap {cap:.2f} GiB")
     for case in measured:
         proc = start_comfyui(8188, f"--disable-dynamic-vram --reserve-vram {reserve:.2f}",
-                             env={"FREEFIELD_VRAM_CAP_GB": f"{cap:.2f}"}, log_path=log)
+                             env={"TOKENXYZ_CREATOR_VRAM_CAP_GB": f"{cap:.2f}"}, log_path=log)
         lab.attach(proc.pid, log)
         lab.last_key = None                            # nothing loaded yet: nothing to unload
         try:
@@ -252,7 +252,7 @@ def measure_all(run_id: str) -> str:
               secrets=[hf_secret], timeout=2 * 3600, memory=65536)
 def compare(cases: list[dict], run_id: str, assets: dict[str, bytes], missing: dict[str, str]) -> list[dict]:
     """lite/compare.json's runs in one ComfyUI with all the GPU's memory: here only the outputs matter."""
-    sys.path.insert(0, "/freefield/lab")
+    sys.path.insert(0, "/tokenxyz-creator/lab")
     from core import Lab  # noqa: E402
 
     assets_dir = Path("/tmp/lab-assets")
@@ -260,7 +260,7 @@ def compare(cases: list[dict], run_id: str, assets: dict[str, bytes], missing: d
     for name, data in assets.items():
         (assets_dir / name).write_bytes(data)
     lab = Lab("http://127.0.0.1:8188", Path("/comfyui/input"), Path("/comfyui/output"), Path("/lab") / run_id,
-              apps_dir=Path("/freefield/apps"), assets_dir=assets_dir, on_case_done=lab_volume.commit, missing=missing)
+              apps_dir=Path("/tokenxyz-creator/apps"), assets_dir=assets_dir, on_case_done=lab_volume.commit, missing=missing)
     proc = start_comfyui(8188)
     try:
         results = lab.run_all(cases)

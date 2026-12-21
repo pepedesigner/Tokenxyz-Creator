@@ -1,6 +1,6 @@
 // What a backend that downloads its own models (a pod on RunPod or Vast, your own GPU) still lacks for each app, and
 // why: the studio marks the app's card and form, and its Models panel offers the fix (accept a license and paste a
-// Hugging Face token, download a pack, try again). The gateway knows (infra/gateway.py, /freefield/downloads); Modal
+// Hugging Face token, download a pack, try again). The gateway knows (infra/gateway.py, /tokenxyz-creator/downloads); Modal
 // is never asked, since it has every pack and asking would wake a GPU.
 import type { App, Model } from "./registry.ts";
 import { modelsFor, type Variant } from "./variants.ts";
@@ -30,7 +30,7 @@ export type Downloads = {
 };
 
 /** downloading: on its way; token/license: waits for the owner on Hugging Face; failed: tried and did not come;
- *  pack: never asked for (FREEFIELD_PACKS left it out). */
+ *  pack: never asked for (TOKENXYZ_CREATOR_PACKS left it out). */
 export type Need =
   | { kind: "downloading"; pack: string }
   | { kind: "token" | "license"; pack: string; repos: string[] }
@@ -79,6 +79,6 @@ export function refusal(id: string, need: Need): string {
       + "(then Check again in the studio's Models panel)";
     case "failed": return `${id}: a model file did not download (${need.error ?? "see the log"}); the studio's Models panel tries again`;
     case "pack": return `${id} needs the ${need.pack} pack, which this backend has not downloaded: download it from the studio's `
-      + "Models panel, or add it to FREEFIELD_PACKS and restart";
+      + "Models panel, or add it to TOKENXYZ_CREATOR_PACKS and restart";
   }
 }

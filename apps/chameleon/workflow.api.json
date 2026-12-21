@@ -15,7 +15,7 @@
         "251:218",
         0
       ],
-      "filename_prefix": "freefield/chameleon",
+      "filename_prefix": "tokenxyz-creator/chameleon",
       "format": "auto",
       "format.codec": "auto"
     },
@@ -637,7 +637,7 @@
       "strength_model": 1.0
     },
     "_meta": {
-      "title": "Freefield LoRA"
+      "title": "Tokenxyz Creator LoRA"
     }
   },
   "edit:1": {

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Freefield's backend on your own GPU, without Modal.
+"""Tokenxyz Creator's backend on your own GPU, without Modal.
 
 The same three processes infra/modal_app.py runs in its container: ComfyUI at the pinned commit with the pinned
 custom nodes, comfy-api-proxy (Comfy API v2) next to it, and infra/gateway.py in front (token check, unloads the
 GPU when the app changes).
 
-    python tools/local_backend.py setup  D:/freefield-comfy               # once: ComfyUI, custom nodes, comfy-api-proxy
-    python tools/local_backend.py download D:/freefield-comfy image-flux3  # the model files of one or more packs
-    python tools/local_backend.py serve  D:/freefield-comfy               # ComfyUI :8188, proxy :8189, gateway :8000
-    python tools/local_backend.py serve  D:/freefield-comfy --studio      # the same, plus the web studio on :3000
+    python tools/local_backend.py setup  D:/tokenxyz-creator-comfy               # once: ComfyUI, custom nodes, comfy-api-proxy
+    python tools/local_backend.py download D:/tokenxyz-creator-comfy image-flux3  # the model files of one or more packs
+    python tools/local_backend.py serve  D:/tokenxyz-creator-comfy               # ComfyUI :8188, proxy :8189, gateway :8000
+    python tools/local_backend.py serve  D:/tokenxyz-creator-comfy --studio      # the same, plus the web studio on :3000
 
 Run it in a virtualenv that already has the PyTorch build for your GPU (https://pytorch.org); setup installs ComfyUI's
 other requirements but leaves torch alone. Models go to <dir>/models unless --models says otherwise. Gated repos
 (LTX-2.5, FLUX 3 Klein) need their license accepted on Hugging Face and HF_TOKEN set, or `hf auth login`, or a token
 pasted in the studio's Models panel (serve keeps it in <models>/.hf_token). download notes what it could not get and
 why in <models>/.downloads.json, which the panel shows.
-serve reads FREEFIELD_TOKEN from the environment or from .env (python tools/setup_token.py --env-only writes one);
+serve reads TOKENXYZ_CREATOR_TOKEN from the environment or from .env (python tools/setup_token.py --env-only writes one);
 then COMFY_BASE_URL=http://127.0.0.1:8000 in .env and `npm run serve`, or add --studio and serve starts it too
 (Node 22.6+ and `npm ci` in the repo first). infra/pod.py runs serve --studio inside the Docker image for RunPod/Vast.
 """
@@ -74,7 +74,7 @@ def setup(comfy: Path, models: Path) -> None:
         if (dst / "requirements.txt").exists():
             pip("-r", dst / "requirements.txt")
     pip(COMFY_API_PROXY, "aiohttp", "huggingface_hub[hf-xet]")
-    lines = ["freefield:", f"  base_path: {models.as_posix()}"] + [f"  {d}: {d}" for d in MODEL_DIRS]
+    lines = ["tokenxyz-creator:", f"  base_path: {models.as_posix()}"] + [f"  {d}: {d}" for d in MODEL_DIRS]
     (comfy / "extra_model_paths.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\nComfyUI {COMFYUI_COMMIT[:7]} with {len(pinned)} custom nodes in {comfy}; models in {models}")
     print(f"next: python tools/local_backend.py download {comfy} <pack> (packs: {', '.join(packs())})")
@@ -276,13 +276,13 @@ def wait_port(port: int, proc: subprocess.Popen, timeout_s: float = 120) -> None
 
 
 def env_token() -> str:
-    tok = os.environ.get("FREEFIELD_TOKEN", "")
+    tok = os.environ.get("TOKENXYZ_CREATOR_TOKEN", "")
     env = ROOT / ".env"
     if not tok and env.exists():
-        m = re.search(r"^FREEFIELD_TOKEN=(\S+)\s*$", env.read_text(encoding="utf-8"), re.M)
+        m = re.search(r"^TOKENXYZ_CREATOR_TOKEN=(\S+)\s*$", env.read_text(encoding="utf-8"), re.M)
         tok = m[1] if m else ""
     if not tok:
-        sys.exit("no FREEFIELD_TOKEN: python tools/setup_token.py --env-only writes one to .env, "
+        sys.exit("no TOKENXYZ_CREATOR_TOKEN: python tools/setup_token.py --env-only writes one to .env, "
                  "which npm run serve also reads")
     return tok
 
@@ -324,23 +324,23 @@ def serve(comfy: Path, models: Path, comfy_args: list[str], port: int, studio: t
         procs.append(subprocess.Popen([proxy, "--comfyui", "http://127.0.0.1:8188", "--port", "8189",
                                        "--comfyui-base-dir", str(comfy)]))
         wait_port(8189, procs[-1])
-        # FREEFIELD_MODELS turns on the gateway's downloads (the studio's Models panel): pasting a Hugging Face token
-        # there keeps it in FREEFIELD_HF_TOKEN_FILE (in the pod's volume; next to the models on your own machine)
-        env = {**os.environ, "FREEFIELD_TOKEN": token, "COMFYUI_URL": "http://127.0.0.1:8188",
+        # TOKENXYZ_CREATOR_MODELS turns on the gateway's downloads (the studio's Models panel): pasting a Hugging Face token
+        # there keeps it in TOKENXYZ_CREATOR_HF_TOKEN_FILE (in the pod's volume; next to the models on your own machine)
+        env = {**os.environ, "TOKENXYZ_CREATOR_TOKEN": token, "COMFYUI_URL": "http://127.0.0.1:8188",
                "PROXY_URL": "http://127.0.0.1:8189", "GATEWAY_PORT": str(port),
-               "FREEFIELD_MODELS": str(models), "FREEFIELD_COMFY_DIR": str(comfy),
-               "FREEFIELD_HF_TOKEN_FILE": os.environ.get("FREEFIELD_HF_TOKEN_FILE") or str(models / ".hf_token")}
+               "TOKENXYZ_CREATOR_MODELS": str(models), "TOKENXYZ_CREATOR_COMFY_DIR": str(comfy),
+               "TOKENXYZ_CREATOR_HF_TOKEN_FILE": os.environ.get("TOKENXYZ_CREATOR_HF_TOKEN_FILE") or str(models / ".hf_token")}
         procs.append(subprocess.Popen([sys.executable, str(ROOT / "infra" / "gateway.py")], env=env))
         wait_http(f"http://127.0.0.1:{port}/health", procs[-1], 120)
         if studio_cmd and studio:
             host, sport = studio
             # values set here win over .env (Node's --env-file never overrides the environment); .env still adds the rest
-            senv = {**env, "COMFY_BASE_URL": f"http://127.0.0.1:{port}", "FREEFIELD_HOST": host, "PORT": str(sport)}
-            senv.setdefault("FREEFIELD_BACKEND_NAME", "this computer")   # never sleeps: the GPU pill says so
+            senv = {**env, "COMFY_BASE_URL": f"http://127.0.0.1:{port}", "TOKENXYZ_CREATOR_HOST": host, "PORT": str(sport)}
+            senv.setdefault("TOKENXYZ_CREATOR_BACKEND_NAME", "this computer")   # never sleeps: the GPU pill says so
             procs.append(subprocess.Popen(studio_cmd, cwd=ROOT, env=senv))
             wait_port(sport, procs[-1], 60)
             shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
-            if not os.environ.get("FREEFIELD_POD"):   # in the image, infra/pod.py prints the link with its passcode
+            if not os.environ.get("TOKENXYZ_CREATOR_POD"):   # in the image, infra/pod.py prints the link with its passcode
                 print(f"\nready: open http://{shown}:{sport} (Ctrl+C stops all)", flush=True)
         else:
             print(f"\nbackend ready: COMFY_BASE_URL=http://127.0.0.1:{port} in .env, then npm run serve (Ctrl+C stops all)",
@@ -380,7 +380,7 @@ def main() -> None:
             p.add_argument("--studio-port", type=int, default=3000, help="studio port (default 3000)")
             p.add_argument("--studio-host", default="127.0.0.1",
                            help="studio address (default 127.0.0.1; 0.0.0.0 to reach it from other machines: "
-                                "set FREEFIELD_PASSCODE then)")
+                                "set TOKENXYZ_CREATOR_PASSCODE then)")
     # ComfyUI's own flags go after --; split them off first: an argparse REMAINDER positional also swallowed
     # serve's options written after the folder (`serve DIR --studio` sent --studio to ComfyUI)
     argv = sys.argv[1:]

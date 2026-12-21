@@ -2,24 +2,24 @@
 
     client (SDK) ──▶ gateway :8000 ──▶ comfy-api-proxy :8189 ──▶ ComfyUI :8188
 
-- Every request needs `Authorization: Bearer $FREEFIELD_TOKEN` (the Comfy SDK sends its
+- Every request needs `Authorization: Bearer $TOKENXYZ_CREATOR_TOKEN` (the Comfy SDK sends its
   apiKey that way). The header is stripped before forwarding; the proxy has no auth.
-- POST /freefield/prepare {"app", "models"} is the pantry manager: when the requested
+- POST /tokenxyz-creator/prepare {"app", "models"} is the pantry manager: when the requested
   app needs a different set of models than the one that ran last, it asks ComfyUI to
   unload everything (POST /free) so nothing from the previous app stays in VRAM.
-- GET /freefield/status shows the current app and ComfyUI's device stats.
+- GET /tokenxyz-creator/status shows the current app and ComfyUI's device stats.
 - GET /health is open, for Modal's startup probe.
-- On a machine that downloads its own models (a pod, your own GPU: FREEFIELD_MODELS is set), the studio's Models
-  panel: GET /freefield/downloads (what each pack lacks and why, the download running now), POST /freefield/downloads
-  {"packs"} (download them, after the one running), PUT and DELETE /freefield/hf-token {"token"} (keep or forget a
-  Hugging Face token, in FREEFIELD_HF_TOKEN_FILE) and GET /freefield/licenses[?repos=a,b] (which licenses this token
+- On a machine that downloads its own models (a pod, your own GPU: TOKENXYZ_CREATOR_MODELS is set), the studio's Models
+  panel: GET /tokenxyz-creator/downloads (what each pack lacks and why, the download running now), POST /tokenxyz-creator/downloads
+  {"packs"} (download them, after the one running), PUT and DELETE /tokenxyz-creator/hf-token {"token"} (keep or forget a
+  Hugging Face token, in TOKENXYZ_CREATOR_HF_TOKEN_FILE) and GET /tokenxyz-creator/licenses[?repos=a,b] (which licenses this token
   can already read). Never on Modal: its volume is filled by `modal run infra/modal_app.py::download`.
 - The proxy writes absolute links (a job's `urls.self`, `.events`, `.cancel`, an output's
   `url`) from the host *it* sees, http://127.0.0.1:8189; the SDK follows those links
   verbatim, so from outside they went nowhere ("fetch failed", 23 oct). JSON answers are
   rewritten to the address the client reached the gateway on.
 
-Run: python gateway.py  (env: FREEFIELD_TOKEN, COMFYUI_URL, PROXY_URL, GATEWAY_PORT)
+Run: python gateway.py  (env: TOKENXYZ_CREATOR_TOKEN, COMFYUI_URL, PROXY_URL, GATEWAY_PORT)
 """
 from __future__ import annotations
 
@@ -38,13 +38,13 @@ from aiohttp import ClientSession, ClientTimeout, web
 
 COMFYUI_URL = os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188")
 PROXY_URL = os.environ.get("PROXY_URL", "http://127.0.0.1:8189")
-TOKEN = os.environ.get("FREEFIELD_TOKEN", "")
-ALLOW_OPEN = os.environ.get("FREEFIELD_ALLOW_OPEN") == "1"
-MODELS_DIR = os.environ.get("FREEFIELD_MODELS", "").strip()
+TOKEN = os.environ.get("TOKENXYZ_CREATOR_TOKEN", "")
+ALLOW_OPEN = os.environ.get("TOKENXYZ_CREATOR_ALLOW_OPEN") == "1"
+MODELS_DIR = os.environ.get("TOKENXYZ_CREATOR_MODELS", "").strip()
 # The gateway's public address, when a proxy in front sends another Host. RunPod's proxy sends the host's own
 # address (100.65.x.x:600xx, 28 Nov: a studio on a Mac got output links it could not reach, "fetch failed").
-PUBLIC_URL = os.environ.get("FREEFIELD_PUBLIC_URL", "").strip().rstrip("/")
-COMFY_DIR = os.environ.get("FREEFIELD_COMFY_DIR", "/comfyui")
+PUBLIC_URL = os.environ.get("TOKENXYZ_CREATOR_PUBLIC_URL", "").strip().rstrip("/")
+COMFY_DIR = os.environ.get("TOKENXYZ_CREATOR_COMFY_DIR", "/comfyui")
 ROOT = Path(__file__).resolve().parent.parent
 HOP_HEADERS = {"host", "authorization", "content-length", "transfer-encoding", "connection", "keep-alive"}
 
@@ -273,7 +273,7 @@ class Downloads:
     async def save_token(self, value: str) -> tuple[int, dict]:
         value = value.strip()
         if not self.hf.token_file():
-            return 400, {"error": "this backend keeps no token (FREEFIELD_HF_TOKEN_FILE is not set)"}
+            return 400, {"error": "this backend keeps no token (TOKENXYZ_CREATOR_HF_TOKEN_FILE is not set)"}
         if not self.hf.looks_like_token(value):
             return 400, {"error": "that does not look like a Hugging Face token: it starts with hf_ and is about 37 "
                                   "characters long", "code": "shape"}
@@ -423,19 +423,19 @@ async def on_cleanup(app: web.Application) -> None:
 
 def make_app() -> web.Application:
     if not TOKEN and not ALLOW_OPEN:
-        raise SystemExit("FREEFIELD_TOKEN is not set; refusing to start an open gateway")
+        raise SystemExit("TOKENXYZ_CREATOR_TOKEN is not set; refusing to start an open gateway")
     app = web.Application(middlewares=[auth_mw], client_max_size=1024 ** 3)
     app.router.add_get("/health", health)
-    app.router.add_post("/freefield/prepare", prepare)
-    app.router.add_get("/freefield/status", status)
-    app.router.add_get("/freefield/models", models)
+    app.router.add_post("/tokenxyz-creator/prepare", prepare)
+    app.router.add_get("/tokenxyz-creator/status", status)
+    app.router.add_get("/tokenxyz-creator/models", models)
     if MODELS_DIR:
         app["downloads"] = Downloads(Path(MODELS_DIR))
-        app.router.add_get("/freefield/downloads", downloads_view)
-        app.router.add_post("/freefield/downloads", downloads_start)
-        app.router.add_put("/freefield/hf-token", token_save)
-        app.router.add_delete("/freefield/hf-token", token_forget)
-        app.router.add_get("/freefield/licenses", licenses)
+        app.router.add_get("/tokenxyz-creator/downloads", downloads_view)
+        app.router.add_post("/tokenxyz-creator/downloads", downloads_start)
+        app.router.add_put("/tokenxyz-creator/hf-token", token_save)
+        app.router.add_delete("/tokenxyz-creator/hf-token", token_forget)
+        app.router.add_get("/tokenxyz-creator/licenses", licenses)
     app.router.add_route("*", "/{tail:.*}", forward)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)

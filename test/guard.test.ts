@@ -68,7 +68,7 @@ test("requests from other sites are refused: rebound DNS names, cross-site write
   assert.equal(foreign(req("GET", {}), local), null);
   assert.equal(foreign(req("GET", { host: "localhost:3000" }), local), null);
   assert.equal(foreign(req("GET", { host: "[::1]:3000" }), local), null);
-  assert.equal(foreign(req("GET", { host: "studio.lan:3000" }), local), null, "FREEFIELD_ALLOWED_HOSTS");
+  assert.equal(foreign(req("GET", { host: "studio.lan:3000" }), local), null, "TOKENXYZ_CREATOR_ALLOWED_HOSTS");
   assert.match(foreign(req("GET", { host: "evil.example:3000" }), local)!, /only answers to localhost/);
   // the web UI's own calls, from a current browser and from one without Sec-Fetch-Site
   assert.equal(foreign(req("POST", { "sec-fetch-site": "same-origin", origin: "http://127.0.0.1:3000" }), local), null);
@@ -81,14 +81,14 @@ test("requests from other sites are refused: rebound DNS names, cross-site write
   assert.match(foreign(req("POST", { origin: "null" }), local)!, /other sites/, "a sandboxed frame");
   // hosted (listening on 0.0.0.0): any Host, writes still same-origin only
   const hosted = { loopbackOnly: false };
-  const demo = { host: "me--freefield-demo.modal.run" };
+  const demo = { host: "me--tokenxyz-creator-demo.modal.run" };
   assert.equal(foreign({ method: "POST", headers: { ...demo, "sec-fetch-site": "same-origin" } }, hosted), null);
   assert.match(foreign({ method: "POST", headers: { ...demo, origin: "https://evil.example" } }, hosted)!, /other sites/);
 });
 
 test("a pod of your own: the passcode still guards it, but every browser sees one history", () => {
   const g = Guard.fromEnv(join(mkdtempSync(join(tmpdir(), "ff-guard-")), "limits.json"),
-    { FREEFIELD_PASSCODE: "pod-key", FREEFIELD_SHARED_HISTORY: "1" });
+    { TOKENXYZ_CREATOR_PASSCODE: "pod-key", TOKENXYZ_CREATOR_SHARED_HISTORY: "1" });
   assert.equal(g.admits(undefined), false, "the door stays closed without the passcode");
   assert.ok(g.login("pod-key"));
   assert.deepEqual(g.visitor(undefined), {}, "no visitor id: the history is not split per browser");
@@ -101,7 +101,7 @@ test("plain http to a bare IP (a Vast.ai port) gets cookies without Secure; name
   assert.equal(plainHttpToIp(at("[2001:db8::7]:41234")), true);
   assert.equal(plainHttpToIp(at("203.0.113.7:41234", { "x-forwarded-proto": "https" })), false);
   assert.equal(plainHttpToIp({ ...at("203.0.113.7:443"), socket: { encrypted: true } }), false);
-  for (const host of ["abc123-3000.proxy.runpod.net", "me--freefield-demo.modal.run", "x.trycloudflare.com", "127.0.0.1:3000", "localhost:3000", "[::1]:3000"]) {
+  for (const host of ["abc123-3000.proxy.runpod.net", "me--tokenxyz-creator-demo.modal.run", "x.trycloudflare.com", "127.0.0.1:3000", "localhost:3000", "[::1]:3000"]) {
     assert.equal(plainHttpToIp(at(host)), false, host);
   }
   const g = new Guard({ passcode: "k" });

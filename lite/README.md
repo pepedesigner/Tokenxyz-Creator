@@ -14,10 +14,10 @@ node is needed. The formats are the ones in ComfyUI's `QUANTIZATION.md`:
 | `fp4 mixed`, `nvfp4 + mxfp8` | most layers in 4 bits, the sensitive ones in 8 | as `nvfp4` | as `nvfp4` |
 
 [`variants.json`](variants.json) says which file replaces which, keyed by the base name of the file an `app.json`
-loads. `source: "official"` copies come from the model's own repo (or Comfy-Org's); `source: "freefield"` copies are
+loads. `source: "official"` copies come from the model's own repo (or Comfy-Org's); `source: "tokenxyz-creator"` copies are
 made by `tools/quantize.py` and published on Hugging Face, with the license of the model they come from.
 
-The copies Freefield makes ([`quantize.json`](quantize.json)) are for the files that have no official 4-bit copy:
+The copies Tokenxyz Creator makes ([`quantize.json`](quantize.json)) are for the files that have no official 4-bit copy:
 LTX-2.5's transformer and Gemma text encoder, Wan 2.1 I2V, Wan 2.2 Fun Camera, Wan Animate 2, Qwen-Image-Edit 2509
 and MiniMax Music 3's text encoder. Each is `asym_w4a8_int8` (4-bit codes on a Lloyd-Max codebook, fp8 scales every
 16 weights, Hadamard rotation), made with Comfy Kitchen, the library ComfyUI loads it with. Only the layers the
@@ -43,10 +43,10 @@ What uses it:
 
 Where it runs:
 
-- **Your own GPU or a pod** (`FREEFIELD_BACKEND_NAME` is set): the studio's Models panel downloads `<pack>-lite`
+- **Your own GPU or a pod** (`TOKENXYZ_CREATOR_BACKEND_NAME` is set): the studio's Models panel downloads `<pack>-lite`
   next to the full pack, and the form of each app with a lite version offers *Full* and *Lite*.
 - **Modal** runs the full versions. To run the lite ones there too, download their packs into the volume
-  (`modal run infra/modal_app.py::download --pack video-ltx25-lite`) and set `FREEFIELD_LITE=1` where
+  (`modal run infra/modal_app.py::download --pack video-ltx25-lite`) and set `TOKENXYZ_CREATOR_LITE=1` where
   `npm run serve` runs.
 - The **My GPU** chip in the studio's top bar: pick your card size and RAM (on your own GPU or a pod it is read from
   the backend), and every app card, form and the VRAM map say whether the app fits as it is, fits in its lite version,

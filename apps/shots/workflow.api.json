@@ -219,7 +219,7 @@
         "10:8",
         0
       ],
-      "filename_prefix": "freefield/shots"
+      "filename_prefix": "tokenxyz-creator/shots"
     },
     "_meta": {
       "title": "Save Image"

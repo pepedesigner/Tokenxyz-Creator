@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Freefield on your own NVIDIA GPU, on Linux, with one line:
+# Tokenxyz Creator on your own NVIDIA GPU, on Linux, with one line:
 #
-#   curl -fsSL https://raw.githubusercontent.com/neuregex/freefield/main/start.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/pepedesigner/Tokenxyz-Creator/main/start.sh | bash
 #
 # The Linux twin of start.ps1. It checks the GPU, its driver, Docker and the NVIDIA Container Toolkit, runs the
-# ghcr.io/neuregex/freefield image with the models in a Docker volume and opens the studio in the browser while the
+# ghcr.io/pepedesigner/tokenxyz-creator image with the models in a Docker volume and opens the studio in the browser while the
 # models download. It asks nothing else here: as on RunPod and Vast.ai, the studio shows how the download goes and
 # asks for a Hugging Face token when a model needs one (its Models panel). Next time: the same line. A new image is
-# picked up whenever Freefield is not already running. Its messages are in English, like the video and the README.
-# From the copy it keeps:  bash ~/.local/share/freefield/start.sh stop|logs|uninstall
+# picked up whenever Tokenxyz Creator is not already running. Its messages are in English, like the video and the README.
+# From the copy it keeps:  bash ~/.local/share/tokenxyz-creator/start.sh stop|logs|uninstall
 # (or the same line with "| bash -s -- stop").
-# Optional: FREEFIELD_PACKS picks the model packs (packs/index.json), HF_TOKEN goes in at the first start,
-# FREEFIELD_IMAGE runs another image (a branch's, to try it before it is merged), FREEFIELD_LAUNCHER_REF the branch
+# Optional: TOKENXYZ_CREATOR_PACKS picks the model packs (packs/index.json), HF_TOKEN goes in at the first start,
+# TOKENXYZ_CREATOR_IMAGE runs another image (a branch's, to try it before it is merged), TOKENXYZ_CREATOR_LAUNCHER_REF the branch
 # whose launcher it keeps.
 # Under the hood these are the same docker commands as in docs/cloud-gpus.md. It never asks for sudo: what needs it
 # (installing Docker or the toolkit) it says, with the link. In WSL 2 with Docker Desktop it works too: there Docker
@@ -19,11 +19,11 @@
 #
 # Everything runs from main() at the end, so "curl | bash" has read the whole script before anything starts.
 
-NAME=freefield                         # the container and the volume, as in docs/cloud-gpus.md
-IMAGE=${FREEFIELD_IMAGE:-ghcr.io/neuregex/freefield:latest}
-REF=${FREEFIELD_LAUNCHER_REF:-main}
-RAW="https://raw.githubusercontent.com/neuregex/freefield/$REF"
-APPDIR=${XDG_DATA_HOME:-$HOME/.local/share}/freefield
+NAME=tokenxyz-creator                         # the container and the volume, as in docs/cloud-gpus.md
+IMAGE=${TOKENXYZ_CREATOR_IMAGE:-ghcr.io/pepedesigner/tokenxyz-creator:latest}
+REF=${TOKENXYZ_CREATOR_LAUNCHER_REF:-main}
+RAW="https://raw.githubusercontent.com/pepedesigner/Tokenxyz-Creator/$REF"
+APPDIR=${XDG_DATA_HOME:-$HOME/.local/share}/tokenxyz-creator
 COPY=$APPDIR/start.sh
 TOOLKIT_URL=https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
 RAM_GB=0
@@ -37,13 +37,13 @@ msg() {
   shift
   local s
   case $key in
-    title) s='Freefield on your own GPU' ;;
+    title) s='Tokenxyz Creator on your own GPU' ;;
     gpu_ok) s='GPU: %s, %s GB of VRAM, CUDA %s' ;;
-    gpu_none) s='No NVIDIA GPU found (no nvidia-smi). Freefield needs an NVIDIA card (24 GB for most apps) and its driver. Without one, use RunPod or Vast.ai in one click: https://github.com/neuregex/freefield#one-click-on-runpod-or-vastai' ;;
-    driver_old) s='Your NVIDIA driver goes up to CUDA %s, and Freefield needs CUDA 13 (driver 580 or newer). Update it with your distribution'"'"'s driver tool or from https://www.nvidia.com/drivers, reboot, and run this again.' ;;
+    gpu_none) s='No NVIDIA GPU found (no nvidia-smi). Tokenxyz Creator needs an NVIDIA card (24 GB for most apps) and its driver. Without one, use RunPod or Vast.ai in one click: https://github.com/pepedesigner/Tokenxyz-Creator#one-click-on-runpod-or-vastai' ;;
+    driver_old) s='Your NVIDIA driver goes up to CUDA %s, and Tokenxyz Creator needs CUDA 13 (driver 580 or newer). Update it with your distribution'"'"'s driver tool or from https://www.nvidia.com/drivers, reboot, and run this again.' ;;
     gpu_old) s='%s is older than what CUDA 13 supports: it needs an RTX 20 series card or newer.' ;;
     vram_low) s='Only %s GB of VRAM: most apps need 24 GB, so some will not run on this card.' ;;
-    docker_missing) s='Docker is not installed. Freefield runs inside it, so you do not need Python, CUDA or ComfyUI.' ;;
+    docker_missing) s='Docker is not installed. Tokenxyz Creator runs inside it, so you do not need Python, CUDA or ComfyUI.' ;;
     docker_manual) s="Install Docker Engine (https://docs.docker.com/engine/install/) and the NVIDIA Container Toolkit ($TOOLKIT_URL), then run this again." ;;
     docker_perm)
       # shellcheck disable=SC2016  # $USER is for the reader to type
@@ -52,38 +52,38 @@ msg() {
     docker_fail) s='Docker did not answer:' ;;
     docker_ok) s='Docker %s, %s GB of RAM' ;;
     toolkit_missing) s="The NVIDIA Container Toolkit does not seem to be installed, and Docker needs it to reach the GPU: $TOOLKIT_URL" ;;
-    hdd) s='Docker keeps Freefield in %s, which is on a hard disk: models load slowly from it, so the first image can take several minutes. On an SSD it takes seconds: move Docker'"'"'s data-root (/etc/docker/daemon.json) to an SSD.' ;;
+    hdd) s='Docker keeps Tokenxyz Creator in %s, which is on a hard disk: models load slowly from it, so the first image can take several minutes. On an SSD it takes seconds: move Docker'"'"'s data-root (/etc/docker/daemon.json) to an SSD.' ;;
     lowram) s='This computer has %s GB of RAM: apps that do not fit in the GPU spill into RAM, and with less than 16 GB they may close while they load a model.' ;;
-    pulling) s='Getting the latest Freefield (about 4.5 GB the first time, only the changes after that)...' ;;
+    pulling) s='Getting the latest Tokenxyz Creator (about 4.5 GB the first time, only the changes after that)...' ;;
     pull_failed) s='Could not check for a new version (no internet?); starting the one you have.' ;;
-    pull_none) s='Could not download Freefield. Check your internet connection and run this again.' ;;
-    updating) s='There is a new version of Freefield: updating it (your models and history stay)...' ;;
+    pull_none) s='Could not download Tokenxyz Creator. Check your internet connection and run this again.' ;;
+    updating) s='There is a new version of Tokenxyz Creator: updating it (your models and history stay)...' ;;
     first_run) s='Downloading the models (%s GB, only this once). The studio opens in about a minute and shows how it goes.' ;;
     bg_download) s='The models keep downloading in the background: the studio shows how it goes, and each app works as soon as its files are in.' ;;
-    starting) s='Starting Freefield...' ;;
+    starting) s='Starting Tokenxyz Creator...' ;;
     dl) s='Downloading models: %s of %s GB' ;;
     loading) s='Starting ComfyUI and the studio' ;;
     models_ok) s='Models ready (%s)' ;;
-    ready) s='Freefield is ready: %s' ;;
+    ready) s='Tokenxyz Creator is ready: %s' ;;
     opening) s='Opening it in your browser.' ;;
     open_by_hand) s='Open that link in your browser.' ;;
-    already) s='Freefield is already running.' ;;
+    already) s='Tokenxyz Creator is already running.' ;;
     gpu_fail_desktop) s='Docker Desktop could not use the GPU. Update the NVIDIA driver on Windows (https://www.nvidia.com/drivers), check that Docker Desktop uses the WSL 2 based engine (Settings, General), and run this again.' ;;
     gpu_fail) s="Docker could not use the GPU. Install the NVIDIA Container Toolkit, run \"sudo nvidia-ctk runtime configure --runtime=docker\" and \"sudo systemctl restart docker\", then run this again: $TOOLKIT_URL" ;;
     port_busy) s='Port %s is busy; using %s.' ;;
-    run_fail) s='Freefield did not start:' ;;
-    exited) s='Freefield stopped (exit code %s). The end of its log:' ;;
+    run_fail) s='Tokenxyz Creator did not start:' ;;
+    exited) s='Tokenxyz Creator stopped (exit code %s). The end of its log:' ;;
     oom_desktop) s='It ran out of memory: Docker Desktop gives it %s GB of RAM. Give it more: put [wsl2] and memory=40GB on two lines in %%UserProfile%%\\.wslconfig, run "wsl --shutdown" in PowerShell and start it again.' ;;
     oom) s='It ran out of memory: this computer has %s GB of RAM. Close other programs, or use apps that fit in your GPU (the studio'"'"'s My GPU picker says which).' ;;
-    log_saved) s='Its whole log (passcode and token removed) is in %s: attach it to an issue at https://github.com/neuregex/freefield/issues if you need help.' ;;
-    stop_hint) s='Press Enter here to stop Freefield and free the GPU, or Ctrl+C to leave it running' ;;
-    left_running) s='Freefield keeps running. Stop it later with: bash %s stop' ;;
-    stopping) s='Stopping Freefield...' ;;
+    log_saved) s='Its whole log (passcode and token removed) is in %s: attach it to an issue at https://github.com/pepedesigner/Tokenxyz-Creator/issues if you need help.' ;;
+    stop_hint) s='Press Enter here to stop Tokenxyz Creator and free the GPU, or Ctrl+C to leave it running' ;;
+    left_running) s='Tokenxyz Creator keeps running. Stop it later with: bash %s stop' ;;
+    stopping) s='Stopping Tokenxyz Creator...' ;;
     stopped) s='Stopped. The models and the history stay; next time it starts in about a minute.' ;;
-    not_installed) s='Freefield is not installed on this computer yet.' ;;
-    uninstall_q) s='Remove the Freefield container, its image and this launcher?' ;;
-    uninstall_models_q) s='Also delete the downloaded models and your history (the "freefield" volume)?' ;;
-    uninstalled) s='Freefield removed.' ;;
+    not_installed) s='Tokenxyz Creator is not installed on this computer yet.' ;;
+    uninstall_q) s='Remove the Tokenxyz Creator container, its image and this launcher?' ;;
+    uninstall_models_q) s='Also delete the downloaded models and your history (the "tokenxyz-creator" volume)?' ;;
+    uninstalled) s='Tokenxyz Creator removed.' ;;
     unknown_action) s='Unknown command "%s". Use start, stop, logs or uninstall.' ;;
     *) s=$key ;;
   esac
@@ -215,14 +215,14 @@ check_disk() {
   return 0
 }
 
-# Freefield's container now: "status|image id", empty when there is none. "container inspect": a bare
-# "docker inspect freefield" also finds the volume of that name once the container is gone
+# Tokenxyz Creator's container now: "status|image id", empty when there is none. "container inspect": a bare
+# "docker inspect tokenxyz-creator" also finds the volume of that name once the container is gone
 box_state() { dk container inspect "$NAME" --format '{{.State.Status}}|{{.Image}}' 2>/dev/null | head -n 1; }
 
-# the env it was made with (HF_TOKEN and FREEFIELD_*), one KEY=value per line
+# the env it was made with (HF_TOKEN and TOKENXYZ_CREATOR_*), one KEY=value per line
 box_env() {
   dk container inspect "$NAME" --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null |
-    grep -E '^(HF_TOKEN|FREEFIELD_[A-Z0-9_]+)=' || true
+    grep -E '^(HF_TOKEN|TOKENXYZ_CREATOR_[A-Z0-9_]+)=' || true
 }
 
 # its port binding "ip|port" (the studio's 3000 inside)
@@ -254,7 +254,7 @@ find_port() {
   echo 3000
 }
 
-# docker run, with HF_TOKEN and FREEFIELD_* passed through the environment (never on the command line)
+# docker run, with HF_TOKEN and TOKENXYZ_CREATOR_* passed through the environment (never on the command line)
 new_box() {
   local port=$1 bind=$2 map line k v
   local -a args sets=()
@@ -281,13 +281,13 @@ show_run_error() {
 
 save_log() {
   mkdir -p "$APPDIR" 2>/dev/null || return 0
-  local f=$APPDIR/freefield-log.txt
-  dk logs "$NAME" 2>&1 | sed -E 's/(\?key=)[^[:space:]]+/\1<passcode>/g; s/(Passcode:[[:space:]]+)[^[:space:]]+/\1<passcode>/g; s/(FREEFIELD_TOKEN=)[^[:space:]]+/\1<token>/g' >"$f" 2>/dev/null &&
+  local f=$APPDIR/tokenxyz-creator-log.txt
+  dk logs "$NAME" 2>&1 | sed -E 's/(\?key=)[^[:space:]]+/\1<passcode>/g; s/(Passcode:[[:space:]]+)[^[:space:]]+/\1<passcode>/g; s/(TOKENXYZ_CREATOR_TOKEN=)[^[:space:]]+/\1<token>/g' >"$f" 2>/dev/null &&
     say plain "$(msg log_saved "$f")"
 }
 
-# follows the log from $1: download progress, errors, then the banner's passcode (KEY, '' if Freefield stopped) and
-# whether the models keep downloading after it (DOWNLOADING: the studio shows that part). With $2=1 (Freefield was
+# follows the log from $1: download progress, errors, then the banner's passcode (KEY, '' if Tokenxyz Creator stopped) and
+# whether the models keep downloading after it (DOWNLOADING: the studio shows that part). With $2=1 (Tokenxyz Creator was
 # already running) what the log said before is not told again, only what comes next.
 wait_ready() {
   local since=$1 attach=$2
@@ -327,7 +327,7 @@ wait_ready() {
         if [ "$quiet" = 0 ] && [ "$studio" = 0 ]; then hint=1; else hint=0; fi   # the links under it
       elif [[ $l == *"The models are still downloading"* ]]; then
         bg=1
-      elif [[ $l =~ ^Freefield\ is\ ready\ on ]]; then
+      elif [[ $l =~ ^Tokenxyz\ Creator\ is\ ready\ on ]]; then
         ready=1
       elif [[ $l =~ \?key=([^[:space:]]+) ]]; then
         key=${BASH_REMATCH[1]}
@@ -358,7 +358,7 @@ wait_ready() {
     if awk -v n="$need" 'BEGIN { exit !(n > 0) }'; then
       if [ $((SECONDS - last_du)) -ge 5 ]; then
         last_du=$SECONDS
-        part=$(dk exec "$NAME" du -sb /workspace/freefield/models/.incoming 2>/dev/null | awk 'NR == 1 { print $1 + 0 }')
+        part=$(dk exec "$NAME" du -sb /workspace/tokenxyz-creator/models/.incoming 2>/dev/null | awk 'NR == 1 { print $1 + 0 }')
         got=$(awk -v n="$need" -v d="$done_gb" -v p="${part:-0}" 'BEGIN { g = d + p / 1e9; if (g > n) g = n; printf "%.1f", g }')
       fi
       pct=$(awk -v g="$got" -v n="$need" 'BEGIN { p = int(100 * g / n); if (p > 99) p = 99; print p }')
@@ -381,7 +381,7 @@ save_copy() {
   if command -v curl >/dev/null 2>&1; then curl -fsSL --max-time 20 "$RAW/start.sh" -o "$tmp" 2>/dev/null
   elif command -v wget >/dev/null 2>&1; then wget -q -T 20 -O "$tmp" "$RAW/start.sh" 2>/dev/null
   fi
-  if [ -s "$tmp" ] && grep -q 'neuregex/freefield' "$tmp"; then
+  if [ -s "$tmp" ] && grep -q 'pepedesigner/Tokenxyz-Creator' "$tmp"; then
     mv -f "$tmp" "$COPY" && chmod +x "$COPY"
   else
     rm -f "$tmp"
@@ -407,7 +407,7 @@ open_url() {
   return 1
 }
 
-# Enter stops Freefield; Ctrl+C, or no terminal to wait in, leaves it running
+# Enter stops Tokenxyz Creator; Ctrl+C, or no terminal to wait in, leaves it running
 wait_enter() {
   local hint
   hint=$(msg left_running "$COPY")
@@ -468,15 +468,15 @@ main() {
     attach=1
     say ok "$(msg already)"
   else
-    # nothing to ask: the image decides the packs unless FREEFIELD_PACKS says otherwise, and the studio asks for a
+    # nothing to ask: the image decides the packs unless TOKENXYZ_CREATOR_PACKS says otherwise, and the studio asks for a
     # Hugging Face token when a model needs one (Models panel), as on RunPod and Vast.ai
     if [ -n "$state" ]; then
       ENVS=$(box_env)
     elif [ -n "${HF_TOKEN:-}" ]; then
       env_set HF_TOKEN "$(printf '%s' "$HF_TOKEN" | tr -d '[:space:]')"
     fi
-    if [ -n "${FREEFIELD_PACKS:-}" ] && [ "$FREEFIELD_PACKS" != "$(env_get FREEFIELD_PACKS)" ]; then
-      env_set FREEFIELD_PACKS "$FREEFIELD_PACKS"
+    if [ -n "${TOKENXYZ_CREATOR_PACKS:-}" ] && [ "$TOKENXYZ_CREATOR_PACKS" != "$(env_get TOKENXYZ_CREATOR_PACKS)" ]; then
+      env_set TOKENXYZ_CREATOR_PACKS "$TOKENXYZ_CREATOR_PACKS"
       recreate=1
     fi
 

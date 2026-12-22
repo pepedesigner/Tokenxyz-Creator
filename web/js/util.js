@@ -114,7 +114,7 @@ export async function api(path, opts = {}) {
   const res = await fetch(path, opts);
   let body = null;
   try { body = await res.json(); } catch { /* empty body */ }
-  if (!res.ok) throw new ApiError(body?.error || `${res.status} ${res.statusText}`, res.status);
+  if (!res.ok) throw new ApiError(body?.error || (res.statusText ? `${res.status} ${res.statusText}` : `Request failed (${res.status})`), res.status);
   return body;
 }
 

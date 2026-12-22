@@ -953,9 +953,20 @@ export function workspaceView(appId) {
 
   if (layout === "composer") {
     let bar = null;
-    const drawBar = () => { const next = composerBar(app, drawBar); bar ? bar.replaceWith(next) : null; bar = next; if (!bar.isConnected) root.append(bar); };
-    root.append(mainArea(app, layout, disposers));
+    const main = mainArea(app, layout, disposers);
+    const barPad = new ResizeObserver(() => { if (bar) main.style.paddingBottom = `${bar.offsetHeight + 28}px`; });
+    const drawBar = () => {
+      const next = composerBar(app, drawBar);
+      if (bar) bar.replaceWith(next);
+      bar = next;
+      if (!bar.isConnected) root.append(bar);
+      barPad.disconnect();
+      barPad.observe(bar);
+      main.style.paddingBottom = `${bar.offsetHeight + 28}px`;
+    };
+    root.append(main);
     drawBar();
+    disposers.push(() => barPad.disconnect());
     // drop files anywhere on the page
     const over = (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); bar.classList.add("drag"); } };
     const leave = (e) => { if (!e.relatedTarget) bar.classList.remove("drag"); };

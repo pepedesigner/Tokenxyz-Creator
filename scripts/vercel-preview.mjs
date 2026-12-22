@@ -59,19 +59,33 @@ try {
     const src = join(root, "apps", entry.name, "workflow.api.json");
     if (existsSync(src)) await cp(src, join(staticDir, "api", "workflows", `${entry.name}.json`));
   }
+  await writeFile(join(staticDir, "api", "preview-readonly.json"), JSON.stringify({
+    error: "This Vercel preview is read-only: generation needs a GPU backend. Run the server with COMFY_BASE_URL on a machine with a GPU (or deploy the backend) to generate.",
+  }));
+  await writeFile(join(staticDir, "api", "preview-flags.json"), JSON.stringify({
+    error: "Lab marks are read-only in this static preview.",
+  }));
+  await writeFile(join(staticDir, "api", "preview-notfound.json"), JSON.stringify({
+    error: "Not available in this static preview (the full API runs with the local server).",
+  }));
 } finally {
   server.kill();
   await rm(tmpOut, { recursive: true, force: true }).catch(() => {});
 }
 
+const GET = ["GET", "HEAD"];
 await writeFile(join(out, "config.json"), JSON.stringify({
   version: 3,
   routes: [
-    { src: "^/api/apps$", dest: "/api/apps.json" },
-    { src: "^/api/flags$", dest: "/api/flags.json" },
-    { src: "^/api/gpu$", dest: "/api/gpu.json" },
-    { src: "^/api/history$", dest: "/api/history.json" },
-    { src: "^/api/apps/([^/]+)/workflow$", dest: "/api/workflows/$1.json" },
+    { src: "^/api/apps$", methods: GET, dest: "/api/apps.json" },
+    { src: "^/api/flags$", methods: GET, dest: "/api/flags.json" },
+    { src: "^/api/gpu$", methods: GET, dest: "/api/gpu.json" },
+    { src: "^/api/history$", methods: GET, dest: "/api/history.json" },
+    { src: "^/api/apps/([^/]+)/workflow$", methods: GET, dest: "/api/workflows/$1.json" },
+    { src: "^/api/apps/[^/]+/run$", methods: ["POST"], dest: "/api/preview-readonly.json", status: 503 },
+    { src: "^/api/flags$", methods: ["POST"], dest: "/api/preview-flags.json", status: 403 },
+    { src: "^/api/.*", methods: ["POST", "PUT", "PATCH", "DELETE"], dest: "/api/preview-readonly.json", status: 403 },
+    { src: "^/api/.*", dest: "/api/preview-notfound.json", status: 404 },
     { handle: "filesystem" },
   ],
 }, null, 2));

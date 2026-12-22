@@ -4,7 +4,7 @@ Open-source Higgsfield on ComfyUI: every app is one folder, every model is open 
 
 **[Watch the 2-minute demo video](https://youtu.be/N7mv2v3Txeo)** · [![Discord: join the community](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/HxfP9TnctJ)
 
-![The web app: the Video menu, Cinema Studio Video with the lab's example loaded and its camera moves, then the result playing in the Library tab](docs/media/ui-demo.webp)
+![The Tokenxyz Creator studio: Explore with the featured apps, a lab example in the viewer, and Create Image with its example loaded](docs/media/ui-demo.webp)
 
 Image, video, VFX and audio apps in a studio laid out like Higgsfield's, each one a ComfyUI workflow on open weights,
 run on Modal, on a GPU rented by the hour (RunPod, Vast.ai) or on your own ComfyUI. Every example in the app is a real GPU run made by the lab, with its time and peak VRAM.
@@ -451,6 +451,19 @@ The link sets the passcode as a cookie; without it every page and API call gets 
 `TOKENXYZ_CREATOR_MAX_ACTIVE` at deploy time change that); the GPU pill shows how many are left. Lab marks are read-only
 there, uploads stop at 100 MB, and the history lives in the `tokenxyz-creator-web` volume. Running `setup_demo.py` again
 changes the passcode and locks out the old link once you redeploy.
+
+### A static preview on Vercel
+
+`npm run preview:vercel` builds a read-only preview under `.vercel/output`: `web/` goes to the CDN and `/api/apps`,
+`/api/flags`, `/api/gpu`, `/api/history` and workflow downloads are snapshotted from the local server at build time.
+Generation needs the GPU backend, so it answers 503 with a note there. Deploy with Vercel CLI:
+
+```sh
+npm run preview:vercel
+npx vercel deploy --prebuilt          # preview URL; add --prod for the project's production URL
+```
+
+The live preview: https://tokenxyz-creator.vercel.app
 
 Any ComfyUI works as the backend: run `comfy-api-proxy` next to it and `python infra/gateway.py` in front, and point
 `COMFY_BASE_URL` at the gateway. Pointing it straight at a `comfy-api-proxy` (or another Comfy API v2 endpoint) works

@@ -152,7 +152,7 @@ pre.code { margin: 0; padding: 12px 14px; border-radius: 10px; background: #0d0d
   transition: border-color .15s, background .15s; min-height: 132px; }
 .tile6:hover { border-color: #34343a; background: #18181b; }
 .tile6 .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: #202024; color: var(--accent); font-size: 19px; }
-.tile6 .t { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.tile6 .t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; font-size: 15px; }
 .tile6 p { margin: 0; color: var(--dim); font-size: 13px; }
 .m-item { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--panel); cursor: pointer; }
 .m-item .media > img, .m-item .media > video { height: auto; }
@@ -348,8 +348,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bo
 
 /* sidebar layout (video and tools) */
 .side { position: sticky; top: var(--top); height: calc(100vh - var(--top)); display: flex; flex-direction: column; border-right: 1px solid #18181b; background: #0c0c0d; min-width: 0; }
-.side-tabs { display: flex; gap: 2px; padding: 12px 14px 0; border-bottom: 1px solid #18181b; overflow-x: auto; scrollbar-width: none; flex: none; }
-.side-tabs::-webkit-scrollbar { display: none; }
+.side-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 12px 14px 0; border-bottom: 1px solid #18181b; flex: none; }
 .side-tabs button { flex: none; height: 36px; padding: 0 8px; border: 0; background: transparent; color: #9a9aa2; font-weight: 600; font-size: 13px; cursor: pointer;
   border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .side-tabs button:hover { color: var(--ink); }
@@ -554,6 +553,8 @@ dl.vals dd { margin: 0; overflow-wrap: anywhere; }
   .nav-right .cta, .nav-right .gpu .lbl-long { display: none; }
   .gchip span { display: none; }
   .ws-top .right { display: none; }
+  .ws-top .tabs { padding: 3px; gap: 2px; }
+  .ws-top .tabs button { padding: 0 10px; }
   .search { width: 100%; }
   .page { padding: 18px 16px 80px; }
   .hero-wrap { margin: 0 -16px; }

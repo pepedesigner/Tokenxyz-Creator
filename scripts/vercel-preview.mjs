@@ -74,9 +74,14 @@ try {
 }
 
 const GET = ["GET", "HEAD"];
+const CACHE_DAY = "public, max-age=86400, stale-while-revalidate=604800";
+const CACHE_HOUR = "public, max-age=3600, stale-while-revalidate=86400";
 await writeFile(join(out, "config.json"), JSON.stringify({
   version: 3,
   routes: [
+    { src: "^/examples/.*", headers: { "cache-control": CACHE_DAY }, continue: true },
+    { src: "^/fonts/.*", headers: { "cache-control": CACHE_DAY }, continue: true },
+    { src: "^/(js/.*|app\\.css)$", headers: { "cache-control": CACHE_HOUR }, continue: true },
     { src: "^/api/apps$", methods: GET, dest: "/api/apps.json" },
     { src: "^/api/flags$", methods: GET, dest: "/api/flags.json" },
     { src: "^/api/gpu$", methods: GET, dest: "/api/gpu.json" },
@@ -87,6 +92,7 @@ await writeFile(join(out, "config.json"), JSON.stringify({
     { src: "^/api/.*", methods: ["POST", "PUT", "PATCH", "DELETE"], dest: "/api/preview-readonly.json", status: 403 },
     { src: "^/api/.*", dest: "/api/preview-notfound.json", status: 404 },
     { handle: "filesystem" },
+    { src: "^/.*$", dest: "/index.html", status: 404 },
   ],
 }, null, 2));
 

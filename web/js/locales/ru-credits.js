@@ -33,7 +33,7 @@ export const ruCredits = {
   "Workflow adapted from Lightricks' ComfyUI-LTXVideo examples and ComfyUI's FLUX 3 Klein edit template": "Рабочий процесс адаптирован из примеров ComfyUI-LTXVideo от Lightricks и шаблона редактирования FLUX 3 Klein для ComfyUI",
   "MOSS-Image by OpenMOSS (Apache-2.0)": "MOSS-Image от OpenMOSS (Apache-2.0)",
   "Wan Animate 2 by Alibaba Wan (Apache-2.0)": "Wan Animate 2 от Alibaba Wan (Apache-2.0)",
-  "MiniMax Music 3 (Apache-2.0)": "MiniMax Music 3 (Apache-2.0)",
+  "MiniMax Music 3 (MiniMax-Music3 Community License)": "MiniMax Music 3 (MiniMax-Music3 Community License)",
   "SCAIL-2 by Zhipu AI / zai-org (MIT)": "SCAIL-2 от Zhipu AI / zai-org (MIT)",
   "SAM 3.1 by Meta (SAM License)": "SAM 3.1 от Meta (SAM License)",
   "Lightx2v distill LoRA": "Дистиллированная LoRA Lightx2v",
